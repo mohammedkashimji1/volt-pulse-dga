@@ -1,0 +1,7 @@
+transformer_id,substation,mva_rating,kv_rating,age_band,o2_n2_regime,fluid_type,sample_date,H2,CH4,C2H6,C2H4,C2H2,CO,CO2,furan_2fal_ppm,moisture_ppm,bdv_kv
+TX-VJP-400-T1,400kV Vijayapura Pooling Substation,315,400,10_30,le_0.2,mineral_oil,2026-03-01,540,140,35,210,115,680,2900,0.65,18.0,46.0
+TX-BLR-220-T2,220kV Peenya Industrial Substation,120,220,1_9,le_0.2,mineral_oil,2026-03-01,180,220,110,950,5.0,420,3360,0.18,12.0,68.0
+TX-SLR-132-T4,132kV Pavagada Solar Park GSU,45,34.5,1_9,le_0.2,natural_ester_fr3,2026-03-01,65,195,140,102,0.2,390,3100,0.08,45.0,66.0
+TX-HYD-400-T3,400kV Shankarpally Grid ICT-3,150,138,10_30,le_0.2,mineral_oil,2026-03-01,920,88,14,1.0,0.2,410,3200,0.12,24.0,54.0
+TX-MYS-110-T5,110kV Mysuru Distribution Substation,60,110,gt_30,gt_0.2,mineral_oil,2026-03-01,135,260,185,75,0.5,1150,11800,2.45,31.0,42.0
+TX-CHN-230-T1,230kV Sriperumbudur Grid Substation,187,230,1_9,le_0.2,mineral_oil,2026-03-01,28,19,12,8,0.1,310,2400,0.04,8.0,74.0

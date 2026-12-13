@@ -1,0 +1,23 @@
+"""VoltPulse DGA v2.0 — High-Voltage Substation Transformer Dissolved Gas Analysis & IEEE C57.91 Thermal Aging Engine."""
+from .dga_diagnostics import (
+    IEEE_C57_104_TABLE1,
+    IEEE_C57_104_TABLE2,
+    IEEE_C57_104_TABLE3_DELTA,
+    IEEE_C57_104_TABLE4_RATE,
+    DIELECTRIC_FLUID_SPECS,
+    PENTAGON_ZONES,
+    SUBSTATION_PRESETS,
+    classify_duval_triangle_1,
+    classify_duval_triangle_3_fluid,
+    classify_duval_triangle_4,
+    classify_duval_triangle_5,
+    compute_duval_pentagon_centroid,
+    classify_duval_pentagon_1,
+    classify_iec_60599_ratios,
+    classify_rogers_ratios,
+    calculate_chendong_dp,
+    calculate_gassing_rate_regression,
+    solve_ieee_c57_91_dynamic_load_cycle,
+    calculate_ieee_c57_91_aging,
+    evaluate_transformer_dga,
+)

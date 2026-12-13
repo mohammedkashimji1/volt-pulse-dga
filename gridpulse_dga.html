@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltPulse DGA v3.0 — Enterprise Transformer Multi-Physics, Monte Carlo DGA, OLTC Triangle 2, 3D Acoustic PD &amp; N-1 Dispatch Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#131c2e',
+              925: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+  </style>
+</head>
+<body class="bg-slate-925 text-slate-100 min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Top Header Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 border border-amber-400/30">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">VoltPulse DGA</h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono-num font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full">v3.0 Multi-Physics Digital Twin</span>
+          </div>
+          <p class="text-xs text-slate-400">IEEE C57.104-2019, Monte Carlo GC Cloud, Duval Tri 1/2/3/4/5 &amp; Pentagon 1/2, 3D Acoustic PD TDOA, Ostwald/Oommen BIT &amp; N-1 Dispatch</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70" aria-label="Main Navigation">
+        <button id="tabBtn-dga" onclick="switchTab('dga')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500 text-slate-950 shadow">
+          DGA &amp; Duval Workbench
+        </button>
+        <button id="tabBtn-oltc" onclick="switchTab('oltc')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          OLTC Tri 2 &amp; 3D Acoustic PD
+        </button>
+        <button id="tabBtn-trends" onclick="switchTab('trends')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          Gassing Rate &amp; Table 3/4 Lab
+        </button>
+        <button id="tabBtn-thermal" onclick="switchTab('thermal')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          IEEE C57.91 Thermal &amp; 2-FAL Lab
+        </button>
+        <button id="tabBtn-fleet" onclick="switchTab('fleet')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          Substation Fleet &amp; CSV Ingest
+        </button>
+        <button id="tabBtn-report" onclick="switchTab('report')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          Engineering Work Order &amp; Audit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Global Asset Status Banner -->
+    <section id="statusBanner" role="status" aria-live="polite" class="rounded-2xl p-4 border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-rose-950/40 border-rose-500/40">
+      <div class="flex items-start gap-3.5">
+        <div id="statusIcon" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-rose-500/20 text-rose-300 border border-rose-500/40">
+          !
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono-num uppercase tracking-wider text-slate-400">IEEE C57.104-2019 Diagnostic Consensus:</span>
+            <span id="statusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono-num font-bold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
+              STATUS 3 ALARM
+            </span>
+            <span id="healthIndexPill" class="px-2 py-0.5 rounded text-xs font-mono-num font-semibold bg-slate-800 text-amber-300 border border-slate-700">
+              Health Index: 38.4 / 100
+            </span>
+            <span id="fluidModePill" class="px-2 py-0.5 rounded text-[11px] font-mono-num bg-slate-800/90 text-cyan-300 border border-slate-700">
+              Mineral Oil (Triangle 1)
+            </span>
+          </div>
+          <p id="statusPrimaryReason" class="text-sm text-slate-200 mt-1 font-medium">
+            Loading substation transformer diagnostics...
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="switchTab('report')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">
+          Generate Maintenance Work Order
+        </button>
+        <button onclick="exportDiagnosticJson()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
+          Export JSON Record
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DGA & DUVAL WORKBENCH -->
+    <div id="view-dga" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Column: Preset, Dielectric Fluid & 7 Dissolved Gases Input -->
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+          <div>
+            <label for="presetSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              1. Substation Transformer Case Study / Preset
+            </label>
+            <select id="presetSelect" onchange="handlePresetChange()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+            </select>
+            <p id="presetDescription" class="text-xs text-slate-400 mt-1.5 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800">
+            <div>
+              <label for="fluidSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                Dielectric Fluid (Tri 1 / 3)
+              </label>
+              <select id="fluidSelect" onchange="recalculateAndRender()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="mineral_oil">Mineral Oil (Duval Tri 1)</option>
+                <option value="natural_ester_fr3">Natural Ester FR3 (Tri 3)</option>
+                <option value="synthetic_ester_midel">Synthetic Ester Midel 7131 (Tri 3)</option>
+                <option value="silicone_fluid">Silicone PDMS (Tri 3)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ageBandSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                Service Age (Table 1/2)
+              </label>
+              <select id="ageBandSelect" onchange="recalculateAndRender()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="1_9">1–9 Years In Service</option>
+                <option value="10_30">10–30 Years In Service</option>
+                <option value="gt_30">&gt; 30 Years In Service</option>
+                <option value="unknown">Unknown Age</option>
+              </select>
+            </div>
+            <div>
+              <label for="o2n2Select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                Preservation (O<sub>2</sub>/N<sub>2</sub>)
+              </label>
+              <select id="o2n2Select" onchange="recalculateAndRender()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="le_0.2">O₂/N₂ ≤ 0.2 (Sealed/N₂)</option>
+                <option value="gt_0.2">O₂/N₂ &gt; 0.2 (Breathing)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 7 Gases Input Grid -->
+          <div class="pt-2 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Dissolved Gas Concentrations (ppm / μL·L⁻¹)</span>
+              <span id="tdcgReadout" class="text-xs font-mono-num text-amber-300 font-semibold">TDCG: 0 ppm</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>H₂ (Hydrogen)</span>
+                  <span id="norm-H2" class="font-mono-num text-slate-500">L1: 75</span>
+                </div>
+                <input id="input-H2" type="number" min="0" max="20000" step="1" value="180" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>CH₄ (Methane)</span>
+                  <span id="norm-CH4" class="font-mono-num text-slate-500">L1: 45</span>
+                </div>
+                <input id="input-CH4" type="number" min="0" max="20000" step="1" value="220" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>C₂H₆ (Ethane)</span>
+                  <span id="norm-C2H6" class="font-mono-num text-slate-500">L1: 30</span>
+                </div>
+                <input id="input-C2H6" type="number" min="0" max="20000" step="1" value="110" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>C₂H₄ (Ethylene)</span>
+                  <span id="norm-C2H4" class="font-mono-num text-slate-500">L1: 20</span>
+                </div>
+                <input id="input-C2H4" type="number" min="0" max="20000" step="1" value="950" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>C₂H₂ (Acetylene)</span>
+                  <span id="norm-C2H2" class="font-mono-num text-slate-500">L1: 1</span>
+                </div>
+                <input id="input-C2H2" type="number" min="0" max="10000" step="0.1" value="5.0" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>CO (Monoxide)</span>
+                  <span id="norm-CO" class="font-mono-num text-slate-500">L1: 900</span>
+                </div>
+                <input id="input-CO" type="number" min="0" max="50000" step="10" value="420" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 sm:col-span-2">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>CO₂ (Carbon Dioxide)</span>
+                  <span id="norm-CO2" class="font-mono-num text-slate-500">L1: 5000</span>
+                </div>
+                <input id="input-CO2" type="number" min="0" max="100000" step="50" value="3360" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>2-FAL Furan (ppm)</span>
+                  <span class="font-mono-num text-slate-500">DP</span>
+                </div>
+                <input id="input-2FAL" type="number" min="0.01" max="20" step="0.05" value="0.18" oninput="handleGasInput()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono-num text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive SVG Duval Triangle 1/3 & Duval Pentagon 1/2 -->
+        <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Duval Triangle 1 / 3 SVG Card -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span id="triCardSubtitle" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">IEC 60599 / IEEE C57.104</span>
+                <h2 class="text-sm font-bold text-white">Duval Triangle 1 &amp; 3 (CH₄, C₂H₄, C₂H₂)</h2>
+              </div>
+              <span id="tri1ZoneBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                Zone: T3
+              </span>
+            </div>
+
+            <div class="relative w-full aspect-square max-h-72 mx-auto flex items-center justify-center bg-slate-950/60 rounded-xl border border-slate-800/80 p-2">
+              <svg id="duvalTriangleSvg" viewBox="-15 -12 130 112" class="w-full h-full">
+              </svg>
+            </div>
+
+            <div class="mt-3 space-y-1.5 text-xs border-t border-slate-800 pt-2.5">
+              <div class="grid grid-cols-3 gap-2 font-mono-num text-center">
+                <div class="bg-slate-950 rounded-lg py-1 px-2 border border-slate-800">
+                  <span class="text-slate-400 text-[10px] block">%CH₄</span>
+                  <span id="tri1PctCh4" class="text-cyan-300 font-bold">18.7%</span>
+                </div>
+                <div class="bg-slate-950 rounded-lg py-1 px-2 border border-slate-800">
+                  <span class="text-slate-400 text-[10px] block">%C₂H₄</span>
+                  <span id="tri1PctC2h4" class="text-amber-300 font-bold">80.9%</span>
+                </div>
+                <div class="bg-slate-950 rounded-lg py-1 px-2 border border-slate-800">
+                  <span class="text-slate-400 text-[10px] block">%C₂H₂</span>
+                  <span id="tri1PctC2h2" class="text-rose-300 font-bold">0.4%</span>
+                </div>
+              </div>
+              <p id="tri1Description" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Duval Pentagon 1 & 2 SVG Card -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">5-Gas Centroid + 2023 Arc-in-Paper</span>
+                <h2 class="text-sm font-bold text-white">Duval Pentagon 1 &amp; 2 Overlay</h2>
+              </div>
+              <span id="pent1ZoneBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                Zone: T3
+              </span>
+            </div>
+
+            <div class="relative w-full aspect-square max-h-72 mx-auto flex items-center justify-center bg-slate-950/60 rounded-xl border border-slate-800/80 p-2">
+              <svg id="duvalPentagonSvg" viewBox="-52 -48 104 98" class="w-full h-full">
+              </svg>
+            </div>
+
+            <div class="mt-3 space-y-1.5 text-xs border-t border-slate-800 pt-2.5">
+              <div class="grid grid-cols-2 gap-2 font-mono-num">
+                <div class="bg-slate-950 rounded-lg py-1 px-2.5 border border-slate-800 flex justify-between">
+                  <span class="text-slate-400">Centroid:</span>
+                  <span id="pent1CentroidReadout" class="text-amber-300 font-bold">(14.2, -19.8)</span>
+                </div>
+                <div class="bg-slate-950 rounded-lg py-1 px-2.5 border border-slate-800 flex justify-between">
+                  <span class="text-slate-400">Subtype:</span>
+                  <span id="pent2SubtypeReadout" class="text-cyan-300 font-bold">T3-H</span>
+                </div>
+              </div>
+              <p id="pent1Description" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- v3.0 Monte Carlo GC Repeatability Cloud & Trajectory Controls (Spans 2 columns) -->
+          <div class="md:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">v3.0 Probabilistic DGA Engine (IEC 60567 Syringe/Headspace GC Uncertainty)</span>
+                <h3 class="text-sm font-bold text-white">500-Trial Monte Carlo Boundary Cloud &amp; Historical Trajectory Vectors</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                  <input id="mcCloudToggle" type="checkbox" checked onchange="recalculateAndRender()" class="accent-amber-400 rounded" />
+                  <span>Show 500-Pt MC Cloud</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                  <input id="mcTrajectoryToggle" type="checkbox" checked onchange="recalculateAndRender()" class="accent-cyan-400 rounded" />
+                  <span>Show t₁→t₄ Trajectory</span>
+                </label>
+                <span id="mcConfidenceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  Boundary Stability: 98.2%
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-1">
+              <div class="md:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">GC Lab Uncertainty (±σ%)</span>
+                  <span id="mcSigmaLabel" class="font-mono-num text-amber-300 font-bold">±8.0%</span>
+                </div>
+                <input id="mcSigmaSlider" type="range" min="2" max="20" step="0.5" value="8" oninput="recalculateAndRender()" class="w-full accent-amber-400 cursor-pointer" />
+                <p class="text-[11px] text-slate-400 mt-1">Simulates 500 Gaussian perturbations across all 7 gases to quantify zone boundary flip risk.</p>
+              </div>
+              <div class="md:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Triangle 1/3 Zone Probabilities</div>
+                <div id="mcTriProbBars" class="space-y-1 text-xs font-mono-num"></div>
+              </div>
+              <div class="md:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pentagon 1/2 Subtype Probabilities</div>
+                <div id="mcPentProbBars" class="space-y-1 text-xs font-mono-num"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Method Diagnostic Consensus & IEEE C57.104 Gas Bar Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Multi-Method DGA Diagnostic Fusion Matrix</h3>
+              <p class="text-xs text-slate-400">Cross-checking Duval Triangle 1/3/4/5, Pentagon 1/2, IEC 60599 Ratios, Rogers Ratios &amp; CO₂/CO</p>
+            </div>
+            <a href="https://pasdga.com/knowledge/duval-triangle-guide/" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-400 hover:underline">Methodology ↗</a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                  <th class="py-2 pr-3">Diagnostic Method</th>
+                  <th class="py-2 px-2">Primary Output</th>
+                  <th class="py-2 pl-2">Engineering Interpretation</th>
+                </tr>
+              </thead>
+              <tbody id="multiMethodTableBody" class="divide-y divide-slate-800/70">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">IEEE C57.104-2019 Gas Multiples of Table 1 (90th Percentile)</h3>
+              <p class="text-xs text-slate-400">Values &gt; 1.0× exceed Table 1 (Status 2); values exceeding Table 2 trigger Status 3</p>
+            </div>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="gasMultiplesChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1B (v3.0): OLTC DUVAL TRIANGLE 2 & 3D ACOUSTIC PD TDOA TANK TRIANGULATION STUDIO -->
+    <div id="view-oltc" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Column: Duval Triangle 2 for Oil-Type Load Tap Changers (OLTC) & Stenestam Ratio -->
+        <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">IEEE Std C57.139-2015 &amp; Duval (2008) IEEE EIM 24(6)</span>
+              <h2 class="text-base font-bold text-white">Duval Triangle 2 — On-Load Tap Changer (OLTC) Compartment</h2>
+            </div>
+            <span id="oltcZoneBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              OLTC Zone: N
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="oltcPresetSelect" class="block text-xs text-slate-400 mb-1">OLTC Compartment Case Study Preset</label>
+              <select id="oltcPresetSelect" onchange="handleOltcPresetChange()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="oltc_normal_n">1. Normal Oil-Type Diverter Switching Arc (Zone N — Healthy)</option>
+                <option value="oltc_coking_t3">2. Severe Selector/Diverter Contact Coking &gt;700°C (Zone T3)</option>
+                <option value="oltc_mixed_x3">3. Developing Contact Coking Mixed with Normal Arcing (Zone X3)</option>
+                <option value="oltc_overheat_x1">4. Transition Resistor Mild Overheating &lt;300°C (Zone X1)</option>
+                <option value="oltc_sparking_d1">5. Abnormal Dielectric Tracking / Sparking Outside Zone N (Zone D1)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-4 gap-2 sm:col-span-2">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                <label for="oltc-CH4" class="text-[10px] text-slate-400 block">OLTC CH₄ (ppm)</label>
+                <input id="oltc-CH4" type="number" min="0" step="1" value="18" oninput="updateOltcAndAcousticLab()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono-num text-white" />
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                <label for="oltc-C2H4" class="text-[10px] text-slate-400 block">OLTC C₂H₄ (ppm)</label>
+                <input id="oltc-C2H4" type="number" min="0" step="1" value="28" oninput="updateOltcAndAcousticLab()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono-num text-white" />
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                <label for="oltc-C2H2" class="text-[10px] text-slate-400 block">OLTC C₂H₂ (ppm)</label>
+                <input id="oltc-C2H2" type="number" min="0" step="1" value="240" oninput="updateOltcAndAcousticLab()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono-num text-white" />
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                <label for="oltc-C2H6" class="text-[10px] text-slate-400 block">OLTC C₂H₆ (ppm)</label>
+                <input id="oltc-C2H6" type="number" min="0" step="1" value="6" oninput="updateOltcAndAcousticLab()" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono-num text-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-square max-h-72 mx-auto flex items-center justify-center bg-slate-950/60 rounded-xl border border-slate-800 p-2">
+            <svg id="duvalTriangle2OltcSvg" viewBox="-15 -12 130 112" class="w-full h-full"></svg>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 font-mono-num text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <span class="text-[10px] text-slate-400 uppercase block">IEEE C57.139 Stenestam Ratio</span>
+              <span id="oltcStenestamValue" class="text-base font-bold text-cyan-300 mt-0.5 block">SR = 0.217</span>
+              <span id="oltcStenestamStatus" class="text-[11px] text-slate-400 block mt-0.5">Normal Arcing Dominance (SR &lt; 0.5)</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <span class="text-[10px] text-slate-400 uppercase block">OLTC Ternary Coordinates</span>
+              <span id="oltcTernaryReadout" class="text-xs font-bold text-amber-300 mt-1 block">%CH₄=6.3% | %C₂H₄=9.8% | %C₂H₂=83.9%</span>
+              <span id="oltcActionNotice" class="text-[11px] text-slate-300 block mt-1">Normal tap-changer switching arc.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 3D Acoustic Emission Partial Discharge (AE-PD) Tank TDOA Triangulation Studio -->
+        <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">IEEE Std C57.127 — 4-Sensor Piezoelectric TDOA Gauss-Newton Solver</span>
+              <h2 class="text-base font-bold text-white">3D Acoustic Emission PD Tank Triangulation Studio</h2>
+            </div>
+            <span id="aeVelocityBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+              v_oil = 1251.0 m/s
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs">
+            <div>
+              <label for="aeFaultXSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Source X (m)</span>
+                <span id="aeFaultXLabel" class="font-mono-num text-amber-300">1.50m</span>
+              </label>
+              <input id="aeFaultXSlider" type="range" min="0.4" max="5.6" step="0.1" value="1.5" oninput="updateOltcAndAcousticLab()" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+            <div>
+              <label for="aeFaultYSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Source Y (m)</span>
+                <span id="aeFaultYLabel" class="font-mono-num text-amber-300">1.60m</span>
+              </label>
+              <input id="aeFaultYSlider" type="range" min="0.3" max="2.9" step="0.1" value="1.6" oninput="updateOltcAndAcousticLab()" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+            <div>
+              <label for="aeFaultZSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Source Z (m)</span>
+                <span id="aeFaultZLabel" class="font-mono-num text-amber-300">1.90m</span>
+              </label>
+              <input id="aeFaultZSlider" type="range" min="0.4" max="3.6" step="0.1" value="1.9" oninput="updateOltcAndAcousticLab()" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+            <div>
+              <label for="aeOilTempSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Oil Temp (°C)</span>
+                <span id="aeOilTempLabel" class="font-mono-num text-cyan-300">65°C</span>
+              </label>
+              <input id="aeOilTempSlider" type="range" min="20" max="95" step="1" value="65" oninput="updateOltcAndAcousticLab()" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 bg-slate-950/70 rounded-xl border border-slate-800 flex items-center justify-center p-2">
+            <svg id="acousticTank3dSvg" viewBox="0 0 520 270" class="w-full h-full"></svg>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono-num text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+              <span class="text-[10px] text-slate-400 uppercase block">Gauss-Newton Solved (x̂, ŷ, ẑ)</span>
+              <span id="aeSolvedCoords" class="text-sm font-bold text-emerald-300 mt-0.5 block">(1.50, 1.60, 1.90) m</span>
+              <span id="aeRmseReadout" class="text-[10px] text-slate-400 block">TDOA Residual: 0.002 m</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+              <span class="text-[10px] text-slate-400 uppercase block">Sensor TDOA Arrivals (ms)</span>
+              <span id="aeSensorTimes" class="text-[11px] font-semibold text-cyan-300 mt-0.5 block">S1:1.68 | S2:3.76 | S3:1.75 | S4:2.30</span>
+              <span class="text-[10px] text-slate-500 block">Tank: 6.0m × 3.2m × 4.0m</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+              <span class="text-[10px] text-slate-400 uppercase block">Localized Internal Sub-Assembly</span>
+              <span id="aeNearestStructure" class="text-xs font-bold text-amber-300 mt-0.5 block">Phase A HV/LV Winding</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: MULTI-SAMPLE GASSING RATE & TABLE 3 / TABLE 4 LAB -->
+    <div id="view-trends" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">IEEE C57.104-2019 Table 3 (Delta) &amp; Table 4 (OLS Gassing Rate ppm/yr)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Multi-point Ordinary Least Squares (OLS) linear regression across sequential oil samples (<a href="https://psecommunity.org/wp-content/plugins/wpor/includes/file/2304/LAPSE-2023.27524-1v1.pdf" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">IEEE C57.104-2019 Table 3/4</a>).
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="appendCurrentSampleToHistory()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">
+                + Append Active Workbench Sample
+              </button>
+              <button onclick="resetDefaultGassingHistory()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+                Reset 4-Sample Trend
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs font-mono-num">
+              <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase">
+                <tr>
+                  <th class="py-2 px-3">Gas</th>
+                  <th class="py-2 px-2 text-right">Latest (ppm)</th>
+                  <th class="py-2 px-2 text-right">Last Δ (ppm)</th>
+                  <th class="py-2 px-2 text-right">Table 3 Lim</th>
+                  <th class="py-2 px-2 text-right">OLS Rate (ppm/yr)</th>
+                  <th class="py-2 px-2 text-right">Table 4 Lim</th>
+                  <th class="py-2 px-2 text-center">Gassing Status</th>
+                </tr>
+              </thead>
+              <tbody id="gassingRateTableBody" class="divide-y divide-slate-800/70">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Historical Multi-Sample Gassing Trajectory</h3>
+          <p class="text-xs text-slate-400">Tracking H₂, CH₄, C₂H₄, and C₂H₂ growth across sample days</p>
+          <div class="relative h-64 w-full">
+            <canvas id="gassingTrendChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: IEEE C57.91 THERMAL AGING & 2-FAL FURAN LAB -->
+    <div id="view-thermal" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- IEEE C57.91 Hot-Spot & Loss of Life Simulator -->
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">IEEE Std C57.91-2011 Clause 5 &amp; Clause 7 Dynamic Winding Hot-Spot</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Solves transient Top-Oil <code class="text-cyan-300">Θ_TO(t)</code>, Winding Hot-Spot <code class="text-amber-300">Θ_H(t)</code>, and <code class="text-amber-300">F_AA = exp(15000/383 - 15000/(Θ_H + 273))</code> (<a href="https://amperis.com/en/resources/tools/transformer-loading-hot-spot-calculator/" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">Amperis IEEE C57.91</a>).
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+            <div>
+              <label for="insulationClassSelect" class="block text-xs text-slate-400 mb-1">Paper Insulation System</label>
+              <select id="insulationClassSelect" onchange="recalculateAndRender()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="65">65°C Upgraded (Ref 110°C)</option>
+                <option value="55">55°C Kraft (Ref 95°C)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="normalLifeSelect" class="block text-xs text-slate-400 mb-1">Normal Life (Table 2)</label>
+              <select id="normalLifeSelect" onchange="recalculateAndRender()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="180000">180,000 h (Functional)</option>
+                <option value="150000">150,000 h (DP = 200)</option>
+                <option value="135000">135,000 h (25% Tensile)</option>
+                <option value="65000">65,000 h (50% Tensile)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Peak Load K (p.u.)</span>
+                <span id="peakLoadPuLabel" class="font-mono-num text-cyan-300 font-bold">1.25 p.u.</span>
+              </div>
+              <input id="peakLoadPuSlider" type="range" min="0.5" max="1.8" step="0.05" value="1.25" oninput="recalculateAndRender()" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Ambient Shift (ΔΘ<sub>A</sub>)</span>
+                <span id="hotspotShiftLabel" class="font-mono-num text-amber-300 font-bold">+0°C</span>
+              </div>
+              <input id="hotspotShiftSlider" type="range" min="-20" max="45" step="1" value="0" oninput="recalculateAndRender()" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-num">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[10px] uppercase text-slate-400">Peak Hot-Spot Θ<sub>H</sub></div>
+              <div id="thermalPeakTemp" class="text-lg font-bold text-white mt-0.5">124.0°C</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[10px] uppercase text-slate-400">Peak F<sub>AA</sub> Factor</div>
+              <div id="thermalPeakFaa" class="text-lg font-bold text-rose-400 mt-0.5">4.18×</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[10px] uppercase text-slate-400">24h Equivalent F<sub>EQA</sub></div>
+              <div id="thermalFeqa" class="text-lg font-bold text-amber-300 mt-0.5">1.42×</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[10px] uppercase text-slate-400">Equiv. Aging in 24h</div>
+              <div id="thermalEquivHours" class="text-lg font-bold text-cyan-300 mt-0.5">34.1 h</div>
+            </div>
+          </div>
+
+          <div class="relative h-64 w-full">
+            <canvas id="thermalChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Chendong 2-FAL Furan & Cellulose DP Lab -->
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Cellulose Paper Degree of Polymerization (2-FAL Furan)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Non-intrusive solid insulation life assessment via the Chendong formula <code class="text-cyan-300">DP = (1.51 - log₁₀(2-FAL)) / 0.0035</code> (<a href="https://www.mdpi.com/1996-1073/18/22/5990" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">MDPI Energies 2025, 18, 5990</a>).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 font-mono-num">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400">Chendong Estimated DP</div>
+              <div id="dpChendongReadout" class="text-2xl font-bold text-cyan-300 mt-1">644.2</div>
+              <div id="dpDePabloReadout" class="text-[11px] text-slate-500 mt-1">De Pablo Model: 783.7</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400">Remaining Paper Life</div>
+              <div id="dpLifePctReadout" class="text-2xl font-bold text-emerald-300 mt-1">55.5%</div>
+              <div id="co2CoRatioReadout" class="text-[11px] text-slate-400 mt-1">CO₂/CO Ratio: 8.00</div>
+            </div>
+          </div>
+
+          <div id="celluloseConditionBox" class="p-3.5 rounded-xl border text-xs leading-relaxed bg-slate-950 border-slate-800 text-slate-200">
+          </div>
+
+          <div class="relative h-56 w-full">
+            <canvas id="furanDpCurveCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- v3.0 Oommen & Przybylek Water-Vapor Bubble Inception Temperature (BIT) & IEC 60567 Ostwald Partitioning -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">IEEE C57.91 / IEC 60076-7 &amp; Oommen-Przybylek Moisture Model</span>
+            <h3 class="text-base font-bold text-white">Water-Vapor Bubble Inception Temperature (T<sub>bubble</sub>) Lab</h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Calculates critical paper moisture desorption bubbling limit <code class="text-amber-300">T_bubble</code> (<a href="https://www.mdpi.com/1996-1073/16/9/3829" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">MDPI Energies 2023, 16, 3829</a>).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/70 p-3 rounded-xl border border-slate-800 text-xs">
+            <div>
+              <label for="paperMoistureSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Paper H₂O (%)</span>
+                <span id="paperMoistureLabel" class="font-mono-num text-cyan-300 font-bold">2.2%</span>
+              </label>
+              <input id="paperMoistureSlider" type="range" min="0.5" max="4.8" step="0.1" value="2.2" oninput="recalculateAndRender()" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+            <div>
+              <label for="headspaceRatioSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>N₂ Headspace</span>
+                <span id="headspaceRatioLabel" class="font-mono-num text-amber-300 font-bold">8.0%</span>
+              </label>
+              <input id="headspaceRatioSlider" type="range" min="0" max="20" step="1" value="8" oninput="recalculateAndRender()" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+            <div>
+              <label for="oilSampleTempSlider" class="flex justify-between text-slate-400 mb-1">
+                <span>Oil Sample T</span>
+                <span id="oilSampleTempLabel" class="font-mono-num text-emerald-300 font-bold">75°C</span>
+              </label>
+              <input id="oilSampleTempSlider" type="range" min="20" max="95" step="1" value="75" oninput="recalculateAndRender()" class="w-full accent-emerald-400 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 font-mono-num">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <span class="text-[10px] text-slate-400 uppercase block">Effective Bubble Inception T<sub>bubble</sub></span>
+              <span id="bubbleInceptionTempReadout" class="text-xl font-bold text-rose-400 mt-0.5 block">138.4°C</span>
+              <span id="bubbleDpPenaltyReadout" class="text-[11px] text-slate-500 block">Przybylek DP Shift: -0.0°C</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <span class="text-[10px] text-slate-400 uppercase block">24h Peak Bubbling Margin</span>
+              <span id="bubbleSafetyMarginReadout" class="text-xl font-bold text-emerald-300 mt-0.5 block">+14.4°C</span>
+              <span id="bubbleSafetyStatusReadout" class="text-[11px] text-slate-300 block">SAFE Margin Below T_bubble</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">IEC 60567 Gas-Liquid Phase Partitioning</span>
+              <h3 class="text-base font-bold text-white">Ostwald Solubility Coefficients &amp; Headspace-Corrected Gas Inventory</h3>
+            </div>
+            <a href="https://pasdga.com/knowledge/dga-fundamentals/" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-400 hover:underline">Ostwald Reference ↗</a>
+          </div>
+          <div class="overflow-x-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs font-mono-num">
+              <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase">
+                <tr>
+                  <th class="py-2 px-3">Gas</th>
+                  <th class="py-2 px-2 text-right">k(20°C)</th>
+                  <th class="py-2 px-2 text-right">k(50°C)</th>
+                  <th class="py-2 px-2 text-right">k(T<sub>oil</sub>)</th>
+                  <th class="py-2 px-2 text-right">Measured Oil (ppm)</th>
+                  <th class="py-2 px-2 text-right">Total Equiv (ppm)</th>
+                  <th class="py-2 px-2 text-right">Headspace Escape</th>
+                </tr>
+              </thead>
+              <tbody id="ostwaldTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: SUBSTATION FLEET & CSV INGEST -->
+    <div id="view-fleet" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Substation Transformer Fleet Health Matrix</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Click any transformer in the fleet to load its DGA profile into the active workbench</p>
+            </div>
+            <button onclick="saveCurrentToFleet()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow">
+              + Save Active Sample to Fleet
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs font-mono-num">
+              <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Asset ID</th>
+                  <th class="py-2.5 px-2 text-right">TDCG</th>
+                  <th class="py-2.5 px-2 text-center">IEEE</th>
+                  <th class="py-2.5 px-2 text-center">Tri 1/3</th>
+                  <th class="py-2.5 px-2 text-center">Pent 1/2</th>
+                  <th class="py-2.5 px-2 text-right">DP</th>
+                  <th class="py-2.5 px-2 text-right">Health</th>
+                  <th class="py-2.5 px-2 text-center">Load</th>
+                </tr>
+              </thead>
+              <tbody id="fleetTableBody" class="divide-y divide-slate-800/70">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Laboratory DGA CSV / Key-Value Ingest</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Paste laboratory gas-in-oil values (<code class="text-amber-300">H2, CH4, C2H6, C2H4, C2H2, CO, CO2, 2FAL</code>)</p>
+          </div>
+
+          <textarea id="dgaCsvInput" rows="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono-num text-xs text-slate-200 focus:outline-none focus:border-amber-400">H2, CH4, C2H6, C2H4, C2H2, CO, CO2, 2FAL
+180, 220, 110, 950, 5.0, 420, 3360, 0.18</textarea>
+
+          <div class="flex items-center justify-between">
+            <button onclick="loadSampleArcingCsv()" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+              Load D2 Arcing CSV Sample
+            </button>
+            <button onclick="parseAndApplyDgaCsv()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow">
+              Parse &amp; Run DGA Diagnostics
+            </button>
+          </div>
+          <p id="dgaCsvFeedback" class="text-xs text-emerald-400 hidden"></p>
+        </div>
+      </div>
+
+      <!-- v3.0 Substation Parallel Bank N-1 Load Re-Dispatch & CIGRE TB 761 Weibull Financial Risk ($VaR) Optimizer -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">CIGRE TB 761 / TB 642 &amp; IEEE C57.91 Substation Contingency Dispatch</span>
+            <h3 class="text-base font-bold text-white">Parallel 3-Transformer Substation Bank Load Re-Dispatch &amp; Weibull Financial VaR Optimizer</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Shifts MVA load away from DGA-faulted/low-DP units onto healthy parallel units to prevent bubble evolution and minimize total bank insulation aging.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 font-mono-num">
+            <span id="agingReductionBadge" class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              Bank Aging Reduction: -38.4%
+            </span>
+            <span id="fleetVarUsdBadge" class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              1-Yr Weibull Fleet VaR: $1,420,000
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Substation Total Demand (MVA)</span>
+              <span id="stationTotalMvaLabel" class="font-mono-num text-amber-300 font-bold">630 MVA</span>
+            </div>
+            <input id="stationTotalMvaSlider" type="range" min="250" max="900" step="10" value="630" oninput="renderSubstationDispatchOptimizer()" class="w-full accent-amber-400 cursor-pointer" />
+            <p class="text-[11px] text-slate-400">Bank Capacity: 3 × 315 MVA (945 MVA Nameplate). TX-1 uses the active DGA Workbench health &amp; T<sub>bubble</sub> state.</p>
+          </div>
+
+          <div class="md:col-span-8 overflow-x-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs font-mono-num">
+              <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase">
+                <tr>
+                  <th class="py-2 px-3">Parallel Unit</th>
+                  <th class="py-2 px-2 text-right">Health</th>
+                  <th class="py-2 px-2 text-right">Equal p.u.</th>
+                  <th class="py-2 px-2 text-right">Optimal MVA (p.u.)</th>
+                  <th class="py-2 px-2 text-right">Θ<sub>H</sub> Opt (°C)</th>
+                  <th class="py-2 px-2 text-right">Bubble Margin</th>
+                  <th class="py-2 px-2 text-right">F<sub>AA</sub> (Eq → Opt)</th>
+                  <th class="py-2 px-2 text-right">1-Yr Weibull Risk</th>
+                </tr>
+              </thead>
+              <tbody id="dispatchTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: ENGINEERING WORK ORDER & AUDIT REPORT -->
+    <div id="view-report" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-mono-num uppercase tracking-wider text-amber-400">IEEE Std C57.104-2019 / IEC 60599 / IEEE Std C57.91-2011</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Substation Transformer Diagnostic &amp; Maintenance Work Order</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyEngineeringReport()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
+              Copy Engineering Report
+            </button>
+            <button onclick="exportDiagnosticJson()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">
+              Download JSON Package
+            </button>
+          </div>
+        </div>
+
+        <pre id="engineeringReportPre" class="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono-num text-xs text-slate-200 whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-xl">
+    Copied to clipboard!
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 px-4 sm:px-6 text-xs text-slate-500 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        VoltPulse DGA v2.0 — Grounded in <a href="https://www.hvassets.com/en/post/dissolved-gas-analysis-procedure-based-on-ieee-c57-104-2019" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-amber-300 underline">IEEE Std C57.104-2019</a>, <a href="https://www.mdpi.com/1996-1073/13/11/2859" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-amber-300 underline">Duval Pentagon (MDPI Energies 2020)</a>, <a href="https://www.mdpi.com/2079-9292/13/7/1338" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-amber-300 underline">Arc-in-Paper Subzones (MDPI 2024)</a>, <a href="https://www.mdpi.com/1996-1073/18/22/5990" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-amber-300 underline">Chendong 2-FAL DP</a>, and <a href="https://amperis.com/en/resources/tools/transformer-loading-hot-spot-calculator/" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-amber-300 underline">IEEE Std C57.91-2011</a>.
+      </div>
+      <div class="font-mono-num text-[11px]">
+        Duval Triangle 1/3/4/5 + Pentagon 1/2 + IEEE C57.91 F<sub>AA</sub>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // GRIDPULSE DGA v2.0 — CORE STANDARDS & GEOMETRIC CONSTANTS
+    // =========================================================================
+    const TABLE1_LIMITS = {
+      le_0_2: {
+        '1_9':     { H2: 75,  CH4: 45,  C2H6: 30,  C2H4: 20, C2H2: 1, CO: 900, CO2: 5000 },
+        '10_30':   { H2: 75,  CH4: 90,  C2H6: 90,  C2H4: 50, C2H2: 1, CO: 900, CO2: 10000 },
+        'gt_30':   { H2: 100, CH4: 110, C2H6: 150, C2H4: 90, C2H2: 1, CO: 900, CO2: 10000 },
+        'unknown': { H2: 80,  CH4: 90,  C2H6: 90,  C2H4: 50, C2H2: 1, CO: 900, CO2: 9000 }
+      },
+      gt_0_2: {
+        '1_9':     { H2: 40, CH4: 20, C2H6: 15, C2H4: 25, C2H2: 2, CO: 500, CO2: 3500 },
+        '10_30':   { H2: 40, CH4: 20, C2H6: 15, C2H4: 50, C2H2: 2, CO: 500, CO2: 5000 },
+        'gt_30':   { H2: 40, CH4: 20, C2H6: 15, C2H4: 60, C2H2: 2, CO: 500, CO2: 5500 },
+        'unknown': { H2: 40, CH4: 20, C2H6: 15, C2H4: 50, C2H2: 2, CO: 500, CO2: 5000 }
+      }
+    };
+
+    const TABLE2_LIMITS = {
+      le_0_2: {
+        '1_9':     { H2: 200, CH4: 100, C2H6: 70,  C2H4: 40,  C2H2: 2, CO: 1100, CO2: 7000 },
+        '10_30':   { H2: 200, CH4: 150, C2H6: 175, C2H4: 95,  C2H2: 2, CO: 1100, CO2: 14000 },
+        'gt_30':   { H2: 200, CH4: 200, C2H6: 250, C2H4: 175, C2H2: 4, CO: 1100, CO2: 14000 },
+        'unknown': { H2: 200, CH4: 150, C2H6: 175, C2H4: 100, C2H2: 2, CO: 1100, CO2: 12500 }
+      },
+      gt_0_2: {
+        '1_9':     { H2: 90, CH4: 50, C2H6: 40, C2H4: 60,  C2H2: 7, CO: 600, CO2: 5000 },
+        '10_30':   { H2: 90, CH4: 60, C2H6: 40, C2H4: 100, C2H2: 7, CO: 600, CO2: 7000 },
+        'gt_30':   { H2: 90, CH4: 60, C2H6: 40, C2H4: 125, C2H2: 7, CO: 600, CO2: 8000 },
+        'unknown': { H2: 90, CH4: 60, C2H6: 40, C2H4: 100, C2H2: 7, CO: 600, CO2: 7000 }
+      }
+    };
+
+    const TABLE3_DELTA = {
+      le_0_2: { H2: 40, CH4: 30, C2H6: 25, C2H4: 20, C2H2: 0.5, CO: 250, CO2: 2500 },
+      gt_0_2: { H2: 25, CH4: 15, C2H6: 10, C2H4: 20, C2H2: 0.5, CO: 175, CO2: 1750 }
+    };
+
+    const TABLE4_RATE = {
+      le_0_2: { H2: 50, CH4: 35, C2H6: 35, C2H4: 30, C2H2: 0.5, CO: 350, CO2: 3500 },
+      gt_0_2: { H2: 35, CH4: 20, C2H6: 15, C2H4: 30, C2H2: 0.5, CO: 250, CO2: 2500 }
+    };
+
+    const FLUID_SPECS = {
+      mineral_oil:           { id: 'mineral_oil',           name: 'Mineral Oil (Duval Tri 1)',           t1_t2: 20, t2_t3: 50, d1_d2: 23, dt_d2: 40 },
+      natural_ester_fr3:     { id: 'natural_ester_fr3',     name: 'Natural Ester FR3 (Duval Tri 3)',     t1_t2: 43, t2_t3: 63, d1_d2: 26, dt_d2: 52 },
+      synthetic_ester_midel: { id: 'synthetic_ester_midel', name: 'Synthetic Ester Midel 7131 (Tri 3)',  t1_t2: 39, t2_t3: 68, d1_d2: 25, dt_d2: 50 },
+      silicone_fluid:        { id: 'silicone_fluid',        name: 'Silicone PDMS Fluid (Duval Tri 3)',   t1_t2: 16, t2_t3: 46, d1_d2: 9,  dt_d2: 30 }
+    };
+
+    const FAULT_DESCRIPTIONS = {
+      PD: 'Corona Partial Discharge in gas-filled voids or delamination cavities (low-energy ionization).',
+      D1: 'Low-Energy Electrical Discharge (sparking, capacitive tracking, or partial breakdown).',
+      D2: 'High-Energy Electrical Discharge (power follow-through arcing, winding short, or lead flashover).',
+      T1: 'Low-Temperature Thermal Fault (< 300°C — overloaded windings, stray flux, or restricted cooling).',
+      T2: 'Medium-Temperature Thermal Fault (300°C–700°C — circulating core currents, defective contacts, or bad joints).',
+      T3: 'High-Temperature Thermal Fault (> 700°C — severe localized core lamination short or structural steel heating).',
+      DT: 'Mixed Thermal & Electrical Fault (simultaneous overheating and electrical discharge / OLTC contamination).',
+      S:  'Stray Gassing of mineral oil at temperatures < 200°C (non-fault chemical outgassing).'
+    };
+
+    const PENTAGON_ZONES = {
+      PD: [[0, 24.5], [0, 33], [-1, 33], [-1, 24.5]],
+      D1: [[0, 40], [38, 12.4], [32, -6], [4, 16], [0, 1.5]],
+      D2: [[4, 16], [32, -6], [24, -30], [-1, -2], [0, 1.5]],
+      T3: [[24, -30], [-1, -2], [-6, -4], [1, -32.4], [23.5, -32.4]],
+      T2: [[1, -32.4], [-6, -4], [-22.5, -32.4]],
+      T1: [[-22.5, -32.4], [-6, -4], [-1, -2], [0, 1.5], [-35, 3], [-23.5, -32.4]],
+      S:  [[-35, 3], [0, 1.5], [0, 24.5], [-1, 24.5], [-1, 33], [0, 33], [0, 40], [-38, 12.4]]
+    };
+
+    const PENTAGON_ARC_PAPER = {
+      D1P: [[0, 1.5], [0, 19.74], [10.19, 17.14], [11.03, 10.56], [4, 16], [0.97, 4.84]],
+      D2P: [[4, 16], [11.03, 10.56], [10.12, 7.25], [0.97, 4.84]]
+    };
+
+    const PRESETS = {
+      case1_t3_hotspot: {
+        id: 'case1_t3_hotspot',
+        name: '1. T3 Severe Core/Oil Overheating (>700°C — 120 MVA, 220 kV GSU)',
+        assetId: 'TX-GSU-220KV-01', ageBand: '1_9', o2n2: 'le_0.2', fluid: 'mineral_oil',
+        gases: { H2: 180, CH4: 220, C2H6: 110, C2H4: 950, C2H2: 5.0, CO: 420, CO2: 3360 },
+        furan2Fal: 0.18,
+        description: 'PAS DGA Case Study 1: 120 MVA, 220 kV unit with severe ethylene surge (950 ppm, %C2H4 = 80.9%) indicating T3 thermal fault >700°C in oil without paper carbonization (CO2/CO = 8.0).'
+      },
+      case2_d2_high_energy_arcing: {
+        id: 'case2_d2_high_energy_arcing',
+        name: '2. D2 High-Energy Winding Arcing (250 MVA, 400 kV Autotransformer)',
+        assetId: 'TX-AUTO-400KV-04', ageBand: '10_30', o2n2: 'le_0.2', fluid: 'mineral_oil',
+        gases: { H2: 540, CH4: 140, C2H6: 35, C2H4: 210, C2H2: 115.0, CO: 680, CO2: 2900 },
+        furan2Fal: 0.65,
+        description: 'High-energy arcing (C2H2 = 115 ppm, %C2H2 = 24.7%, %C2H4 = 45.2%) with Buchholz alarm risk; maps to D2 in both Duval Triangle 1 and Duval Pentagon 1.'
+      },
+      case3_pd_corona: {
+        id: 'case3_pd_corona',
+        name: '3. PD Corona Partial Discharge in Voids (150 MVA, 138 kV Substation)',
+        assetId: 'TX-SUB-138KV-09', ageBand: '10_30', o2n2: 'le_0.2', fluid: 'mineral_oil',
+        gases: { H2: 920, CH4: 88, C2H6: 14, C2H4: 1.0, C2H2: 0.2, CO: 410, CO2: 3200 },
+        furan2Fal: 0.12,
+        description: 'Hydrogen-dominated gassing (H2 = 920 ppm, CH4/H2 < 0.1, %CH4 = 98.7% in Triangle 1) characteristic of low-energy partial discharge in gas-filled paper voids.'
+      },
+      case4_t1_paper_carbonization: {
+        id: 'case4_t1_paper_carbonization',
+        name: '4. T1/T2 Paper Insulation Overheating & Furan Aging (60 MVA, 110 kV)',
+        assetId: 'TX-DIST-110KV-12', ageBand: 'gt_30', o2n2: 'gt_0.2', fluid: 'mineral_oil',
+        gases: { H2: 135, CH4: 260, C2H6: 185, C2H4: 75, C2H2: 0.5, CO: 1150, CO2: 11800 },
+        furan2Fal: 2.45,
+        description: 'Aged >30-year free-breathing transformer with elevated methane/ethane, high CO (1150 ppm) & CO2 (11,800 ppm), and 2.45 ppm 2-FAL indicating severe cellulose depolymerization (DP < 330).'
+      },
+      case5_normal_healthy: {
+        id: 'case5_normal_healthy',
+        name: '5. Healthy Baseline Operation — IEEE Status 1 (187 MVA, 230 kV)',
+        assetId: 'TX-GRID-230KV-02', ageBand: '1_9', o2n2: 'le_0.2', fluid: 'mineral_oil',
+        gases: { H2: 28, CH4: 19, C2H6: 12, C2H4: 8, C2H2: 0.1, CO: 310, CO2: 2400 },
+        furan2Fal: 0.04,
+        description: 'All 7 dissolved gases well below IEEE C57.104-2019 Table 1 (90th percentile) limits; cellulose DP > 800.'
+      },
+      case6_ester_fr3_t1_vs_t2: {
+        id: 'case6_ester_fr3_t1_vs_t2',
+        name: '6. Natural Ester (FR3) Wind Farm Step-Up Transformer (%C2H4 = 34%)',
+        assetId: 'TX-WIND-FR3-34KV', ageBand: '1_9', o2n2: 'le_0.2', fluid: 'natural_ester_fr3',
+        gases: { H2: 65, CH4: 195, C2H6: 140, C2H4: 102, C2H2: 0.2, CO: 390, CO2: 3100 },
+        furan2Fal: 0.08,
+        description: 'At %C2H4 = 34.3%, Mineral Oil Triangle 1 would falsely flag T2 (300–700°C), whereas Natural Ester FR3 Duval Triangle 3 (T1/T2 boundary = 43% C2H4) correctly identifies low-temperature T1 (<300°C).'
+      }
+    };
+
+    const BASE_PU_LOAD_SHAPE = [
+      0.58, 0.55, 0.52, 0.50, 0.52, 0.58, 0.68, 0.78, 0.88, 0.94, 0.98, 1.00,
+      0.99, 1.00, 0.98, 0.95, 0.92, 0.96, 0.94, 0.86, 0.78, 0.70, 0.64, 0.60
+    ];
+
+    let state = {
+      activeTab: 'dga',
+      presetId: 'case1_t3_hotspot',
+      lastResult: null,
+      fleetList: [],
+      gassingHistory: []
+    };
+
+    let gasChart = null;
+    let trendChart = null;
+    let thermalChart = null;
+    let furanChart = null;
+
+    // =========================================================================
+    // MATHEMATICAL & GEOMETRIC DIAGNOSTIC FUNCTIONS
+    // =========================================================================
+    function classifyDuvalTriangleFluid(ch4, c2h4, c2h2, fluidId = 'mineral_oil') {
+      const spec = FLUID_SPECS[fluidId] || FLUID_SPECS.mineral_oil;
+      const total = Math.max(ch4 + c2h4 + c2h2, 1e-9);
+      const pCh4 = (ch4 / total) * 100.0;
+      const pC2h4 = (c2h4 / total) * 100.0;
+      const pC2h2 = (c2h2 / total) * 100.0;
+
+      let zone = 'DT';
+      if (pCh4 >= 98.0) zone = 'PD';
+      else if (pC2h2 < 4.0 && pC2h4 < spec.t1_t2) zone = 'T1';
+      else if (pC2h2 < 4.0 && pC2h4 >= spec.t1_t2 && pC2h4 < spec.t2_t3) zone = 'T2';
+      else if (pC2h2 < 15.0 && pC2h4 >= spec.t2_t3) zone = 'T3';
+      else if (pC2h4 < spec.d1_d2 && pC2h2 >= 13.0) zone = 'D1';
+      else if ((pC2h4 >= spec.d1_d2 && pC2h4 < spec.dt_d2 && pC2h2 >= 13.0 && pC2h2 < 29.0) || (pC2h4 >= spec.d1_d2 && pC2h2 >= 29.0)) zone = 'D2';
+
+      return {
+        fluidId, spec, zone,
+        description: FAULT_DESCRIPTIONS[zone] || '',
+        pCh4, pC2h4, pC2h2
+      };
+    }
+
+    function classifyDuvalTriangle4(h2, ch4, c2h6) {
+      const total = Math.max(h2 + ch4 + c2h6, 1e-9);
+      const pH2 = (h2 / total) * 100;
+      const pCh4 = (ch4 / total) * 100;
+      const pC2h6 = (c2h6 / total) * 100;
+      let zone = 'S';
+      if (pCh4 >= 2 && pCh4 <= 15 && pC2h6 <= 1 && pH2 >= 84) zone = 'PD';
+      else if (pC2h6 >= 46 && pH2 <= 9) zone = 'O (<250°C Overheating)';
+      else if ((pCh4 >= 36 && pC2h6 <= 24) || (pCh4 >= 47 && pC2h6 <= 30)) zone = 'C (Paper Carbonization)';
+      else zone = 'S (Stray Gassing <200°C)';
+      return { zone, pH2, pCh4, pC2h6 };
+    }
+
+    function classifyDuvalTriangle5(ch4, c2h4, c2h6) {
+      const total = Math.max(ch4 + c2h4 + c2h6, 1e-9);
+      const pCh4 = (ch4 / total) * 100;
+      const pC2h4 = (c2h4 / total) * 100;
+      const pC2h6 = (c2h6 / total) * 100;
+      let zone = 'T2/T3';
+      if (pC2h4 < 10) zone = pC2h6 >= 15 ? 'O (<250°C)' : 'S (Stray Gassing)';
+      else if (pC2h4 >= 70 && pC2h6 <= 14) zone = 'T3-H (Hot-Spot in Oil Only)';
+      else if (pC2h4 >= 10 && pC2h4 < 70 && pC2h6 <= 30) zone = 'C (Paper Carbonization Risk)';
+      return { zone, pCh4, pC2h4, pC2h6 };
+    }
+
+    function pointInPolygon(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        const intersect = ((yi > y) !== (yj > y)) &&
+          (x < (xj - xi) * (y - yi) / (Math.abs(yj - yi) > 1e-12 ? (yj - yi) : 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function classifyDuvalPentagon1(h2, c2h6, ch4, c2h4, c2h2) {
+      const gases = [Math.max(h2, 1e-5), Math.max(c2h6, 1e-5), Math.max(ch4, 1e-5), Math.max(c2h4, 1e-5), Math.max(c2h2, 1e-5)];
+      const total = Math.max(gases.reduce((a, b) => a + b, 0), 1e-9);
+      const pcts = gases.map(g => (g / total) * 100.0);
+      const angles = [90, 162, 234, 306, 18];
+      const vertices = pcts.map((p, idx) => {
+        const rad = (angles[idx] * Math.PI) / 180.0;
+        return [p * Math.cos(rad), p * Math.sin(rad)];
+      });
+
+      let areaSum = 0, cxSum = 0, cySum = 0;
+      for (let i = 0; i < 5; i++) {
+        const [x0, y0] = vertices[i];
+        const [x1, y1] = vertices[(i + 1) % 5];
+        const cross = x0 * y1 - x1 * y0;
+        areaSum += cross;
+        cxSum += (x0 + x1) * cross;
+        cySum += (y0 + y1) * cross;
+      }
+      const area = 0.5 * areaSum;
+      const cx = Math.abs(area) < 1e-7 ? vertices.reduce((a, v) => a + v[0], 0) / 5 : cxSum / (6 * area);
+      const cy = Math.abs(area) < 1e-7 ? vertices.reduce((a, v) => a + v[1], 0) / 5 : cySum / (6 * area);
+
+      let matchedZone = null;
+      const order = ['PD', 'D1', 'D2', 'T3', 'T2', 'T1', 'S'];
+      for (const z of order) {
+        if (pointInPolygon(cx, cy, PENTAGON_ZONES[z])) {
+          matchedZone = z;
+          break;
+        }
+      }
+      if (!matchedZone) {
+        let minDist = Infinity;
+        for (const z of order) {
+          const poly = PENTAGON_ZONES[z];
+          const zx = poly.reduce((a, p) => a + p[0], 0) / poly.length;
+          const zy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
+          const d = Math.hypot(cx - zx, cy - zy);
+          if (d < minDist) { minDist = d; matchedZone = z; }
+        }
+      }
+
+      let subtype = matchedZone;
+      if (['T1', 'T2', 'T3'].includes(matchedZone)) {
+        const cPoly = [[2.5, -32], [-3.5, -3], [-11, -8], [-21.5, -32]];
+        const t3hPoly = [[24, -30], [-1, -2], [-3.5, -3], [2.5, -32]];
+        if (pointInPolygon(cx, cy, cPoly)) subtype = `${matchedZone}-C (Paper Carbonization)`;
+        else if (pointInPolygon(cx, cy, t3hPoly)) subtype = 'T3-H (Oil Hot-Spot Only)';
+        else subtype = `${matchedZone}-O (Overheating <250°C)`;
+      } else if (matchedZone === 'D1') {
+        subtype = pointInPolygon(cx, cy, PENTAGON_ARC_PAPER.D1P)
+          ? 'D1-P (Arcing in Paper Insulation)'
+          : 'D1-H (Discharge in Oil)';
+      } else if (matchedZone === 'D2') {
+        subtype = pointInPolygon(cx, cy, PENTAGON_ARC_PAPER.D2P)
+          ? 'D2-P (CRITICAL Arcing in Paper Winding)'
+          : 'D2-H (High-Energy Arcing in Oil)';
+      }
+
+      return {
+        zone: matchedZone,
+        subtype,
+        description: FAULT_DESCRIPTIONS[matchedZone] || '',
+        cx, cy, vertices, pcts
+      };
+    }
+
+    function classifyIec60599AndRogers(h2, ch4, c2h6, c2h4, c2h2) {
+      const r1 = c2h2 / Math.max(c2h4, 0.01);
+      const r2 = ch4 / Math.max(h2, 0.01);
+      const r3 = c2h4 / Math.max(c2h6, 0.01);
+
+      let iecCode = 'UNRESOLVED';
+      let iecLabel = 'Unresolved Ratio Combination (Rely on Duval Triangle/Pentagon)';
+      if (r1 < 0.1 && r2 < 0.1 && r3 < 0.2) { iecCode = 'PD'; iecLabel = 'Partial Discharge (PD)'; }
+      else if (r1 > 1.0 && r2 >= 0.1 && r2 <= 0.5 && r3 > 1.0) { iecCode = 'D1'; iecLabel = 'Low-Energy Discharge (D1)'; }
+      else if (r1 >= 0.6 && r1 <= 2.5 && r2 >= 0.1 && r2 <= 1.0 && r3 > 2.0) { iecCode = 'D2'; iecLabel = 'High-Energy Arcing (D2)'; }
+      else if (r1 < 0.1 && r2 > 1.0 && r3 < 1.0) { iecCode = 'T1'; iecLabel = 'Thermal Fault < 300°C (T1)'; }
+      else if (r1 < 0.1 && r2 > 1.0 && r3 >= 1.0 && r3 <= 4.0) { iecCode = 'T2'; iecLabel = 'Thermal Fault 300°C–700°C (T2)'; }
+      else if (r1 < 0.2 && r2 > 1.0 && r3 > 4.0) { iecCode = 'T3'; iecLabel = 'Thermal Fault > 700°C (T3)'; }
+
+      let rogersLabel = 'Unresolved / Mixed Multi-Mechanism Ratio';
+      if (r1 < 0.1 && r2 > 0.1 && r2 < 1.0 && r3 < 1.0) rogersLabel = 'Normal Insulation Deterioration';
+      else if (r1 < 0.1 && r2 < 0.1 && r3 < 1.0) rogersLabel = 'Low-Energy Partial Discharge (PD)';
+      else if (r1 >= 0.1 && r1 <= 3.0 && r2 >= 0.1 && r2 <= 1.0 && r3 > 3.0) rogersLabel = 'High-Energy Arcing (D2)';
+      else if (r1 < 0.1 && r2 >= 1.0 && r3 >= 1.0 && r3 <= 3.0) rogersLabel = 'Medium Thermal Fault 150°C–700°C';
+      else if (r1 < 0.1 && r2 >= 1.0 && r3 > 3.0) rogersLabel = 'High-Temperature Thermal Fault > 700°C';
+
+      return { r1, r2, r3, iecCode, iecLabel, rogersLabel };
+    }
+
+    function calculateChendongDp(furan2Fal, co, co2) {
+      const fal = Math.max(furan2Fal, 0.005);
+      const dpChendong = Math.max(150, Math.min(1200, (1.51 - Math.log10(fal)) / 0.0035));
+      const dpDePablo = 7100.0 / (8.88 + fal);
+      const remainingLifePct = Math.max(0, Math.min(100, ((dpChendong - 200.0) / 800.0) * 100.0));
+      const co2CoRatio = co2 / Math.max(co, 1.0);
+
+      let condition = 'HEALTHY: Intact Cellulose Polymer Chains (DP ≥ 450)';
+      if (co2CoRatio < 3.0 && co > 500) condition = 'CRITICAL: Severe Paper Carbonization (CO₂/CO < 3.0 with High CO)';
+      else if (co2CoRatio > 10.0 && co2 > 10000) condition = 'WARNING: Thermal Cellulose Oxidation > 160°C (CO₂/CO > 10 with CO₂ > 10,000 ppm)';
+      else if (dpChendong < 250) condition = 'CRITICAL: End-of-Life Brittle Paper Insulation (DP < 250)';
+      else if (dpChendong < 450) condition = 'MODERATE AGING: Accelerated Paper Depolymerization (250 ≤ DP < 450)';
+
+      return { fal, dpChendong, dpDePablo, remainingLifePct, co2CoRatio, condition };
+    }
+
+    // =========================================================================
+    // SVG TERNARY & PENTAGON PLOTTING
+    // =========================================================================
+    function ternToSvg(pCh4, pC2h4, pC2h2) {
+      const h = 86.6025;
+      const x = pC2h4 + 0.5 * pCh4;
+      const y = h - (h * pCh4) / 100.0;
+      return [x, y];
+    }
+
+    // =========================================================================
+    // GRIDPULSE DGA v3.0 — MONTE CARLO, OLTC TRIANGLE 2, 3D AE-PD, OSTWALD & N-1
+    // =========================================================================
+    const OSTWALD_COEFFS = {
+      H2:   { k20: 0.050, k50: 0.055 },
+      CO:   { k20: 0.121, k50: 0.115 },
+      CH4:  { k20: 0.427, k50: 0.392 },
+      C2H6: { k20: 2.170, k50: 1.660 },
+      C2H4: { k20: 1.450, k50: 1.140 },
+      C2H2: { k20: 1.150, k50: 0.940 },
+      CO2:  { k20: 1.080, k50: 0.880 }
+    };
+
+    const OLTC_PRESETS = {
+      oltc_normal_n:    { ch4: 18,  c2h4: 28,  c2h2: 240, c2h6: 6 },
+      oltc_coking_t3:   { ch4: 140, c2h4: 420, c2h2: 22,  c2h6: 65 },
+      oltc_mixed_x3:    { ch4: 85,  c2h4: 190, c2h2: 145, c2h6: 35 },
+      oltc_overheat_x1: { ch4: 290, c2h4: 45,  c2h2: 12,  c2h6: 80 },
+      oltc_sparking_d1: { ch4: 110, c2h4: 25,  c2h2: 95,  c2h6: 14 }
+    };
+
+    function runMonteCarloUncertaintyJs(gases, fluidId, sigmaPct = 8.0, nSamples = 500) {
+      let seed = 42;
+      function randU01() {
+        seed = (seed + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+      }
+      function randNorm() {
+        const u1 = Math.max(randU01(), 1e-9);
+        const u2 = randU01();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      }
+
+      const sigma = Math.max(0.005, sigmaPct / 100.0);
+      const triCounts = {}, pentCounts = {};
+      const triCloud = [], pentCloud = [];
+      const h2_0 = Math.max(gases.H2, 0.01);
+      const ch4_0 = Math.max(gases.CH4, 0.01);
+      const c2h6_0 = Math.max(gases.C2H6, 0.01);
+      const c2h4_0 = Math.max(gases.C2H4, 0.01);
+      const c2h2_0 = Math.max(gases.C2H2, 0.01);
+
+      for (let i = 0; i < nSamples; i++) {
+        const h2 = Math.max(0.001, h2_0 * (1 + sigma * randNorm()));
+        const ch4 = Math.max(0.001, ch4_0 * (1 + sigma * randNorm()));
+        const c2h6 = Math.max(0.001, c2h6_0 * (1 + sigma * randNorm()));
+        const c2h4 = Math.max(0.001, c2h4_0 * (1 + sigma * randNorm()));
+        const c2h2 = Math.max(0.001, c2h2_0 * (1 + sigma * randNorm()));
+
+        const tRes = classifyDuvalTriangleFluid(ch4, c2h4, c2h2, fluidId);
+        const pRes = classifyDuvalPentagon1(h2, c2h6, ch4, c2h4, c2h2);
+        const pSub = pRes.subtype.split(' ')[0];
+
+        triCounts[tRes.zone] = (triCounts[tRes.zone] || 0) + 1;
+        pentCounts[pSub] = (pentCounts[pSub] || 0) + 1;
+
+        if (i < 120) {
+          triCloud.push(ternToSvg(tRes.pCh4, tRes.pC2h4, tRes.pC2h2));
+          pentCloud.push([pRes.cx, -pRes.cy]);
+        }
+      }
+
+      let entropy = 0;
+      Object.values(triCounts).forEach(c => {
+        const p = c / nSamples;
+        if (p > 0) entropy -= p * Math.log(p);
+      });
+      const confidence = Math.max(0, Math.min(100, (1 - entropy / Math.log(7)) * 100));
+      return { triCounts, pentCounts, triCloud, pentCloud, confidence, nSamples };
+    }
+
+    function classifyDuvalTriangle2OltcJs(ch4, c2h4, c2h2, c2h6 = 0) {
+      const total = Math.max(ch4 + c2h4 + c2h2, 1e-9);
+      const pCh4 = (ch4 / total) * 100.0;
+      const pC2h4 = (c2h4 / total) * 100.0;
+      const pC2h2 = (c2h2 / total) * 100.0;
+
+      let zone = 'D1';
+      let notice = 'Abnormal Low-Energy Sparking / Dielectric Tracking Outside Normal OLTC Zone N.';
+      if ((pC2h2 >= 77.0 && pC2h4 < 23.0) || (pC2h2 >= 60.0 && pC2h2 < 77.0 && pCh4 < 19.0 && pC2h4 < 23.0)) {
+        zone = 'N';
+        notice = 'Normal Oil-Type OLTC Diverter/Selector Switching Operation (Healthy Arcing).';
+      } else if (pC2h2 < 15.0 && pC2h4 < 23.0) {
+        zone = 'X1';
+        notice = 'Mild Overheating < 300°C or Transition Resistor Anomaly in OLTC Compartment.';
+      } else if (pC2h2 < 15.0 && pC2h4 >= 23.0 && pC2h4 < 50.0) {
+        zone = 'T2';
+        notice = 'Thermal Fault T2 (300–700°C): Moderate Contact Coking on Selector/Diverter Contacts.';
+      } else if (pC2h2 < 15.0 && pC2h4 >= 50.0) {
+        zone = 'T3';
+        notice = 'Severe Thermal Fault T3 (> 700°C): Runaway Contact Coking & High Contact Resistance.';
+      } else if (pC2h2 >= 15.0 && pC2h2 < 77.0 && pC2h4 >= 23.0) {
+        zone = 'X3';
+        notice = 'Developing T2/T3 Contact Coking Mixed with Normal Switching Gas N (or Severe Arcing D2).';
+      }
+
+      const sr = (ch4 + c2h4 + c2h6) / Math.max(c2h2, 0.1);
+      const srStatus = sr < 0.5
+        ? 'Normal Arcing Dominance (SR < 0.5)'
+        : (sr < 2.0 ? 'Elevated Thermal Component (0.5 ≤ SR < 2.0)' : 'CRITICAL Thermal Coking Dominance (SR ≥ 2.0 per IEEE C57.139)');
+
+      return { zone, notice, pCh4, pC2h4, pC2h2, sr, srStatus };
+    }
+
+    function handleOltcPresetChange() {
+      const pid = document.getElementById('oltcPresetSelect').value;
+      const p = OLTC_PRESETS[pid] || OLTC_PRESETS.oltc_normal_n;
+      document.getElementById('oltc-CH4').value = p.ch4;
+      document.getElementById('oltc-C2H4').value = p.c2h4;
+      document.getElementById('oltc-C2H2').value = p.c2h2;
+      document.getElementById('oltc-C2H6').value = p.c2h6;
+      updateOltcAndAcousticLab();
+    }
+
+    function updateOltcAndAcousticLab() {
+      const ch4 = Math.max(0, Number(document.getElementById('oltc-CH4')?.value) || 0);
+      const c2h4 = Math.max(0, Number(document.getElementById('oltc-C2H4')?.value) || 0);
+      const c2h2 = Math.max(0, Number(document.getElementById('oltc-C2H2')?.value) || 0);
+      const c2h6 = Math.max(0, Number(document.getElementById('oltc-C2H6')?.value) || 0);
+      const oltc = classifyDuvalTriangle2OltcJs(ch4, c2h4, c2h2, c2h6);
+
+      const badge = document.getElementById('oltcZoneBadge');
+      if (badge) {
+        badge.textContent = `OLTC Zone: ${oltc.zone}`;
+        badge.className = oltc.zone === 'N'
+          ? 'px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+      const srVal = document.getElementById('oltcStenestamValue');
+      if (srVal) srVal.textContent = `SR = ${oltc.sr.toFixed(3)}`;
+      const srSt = document.getElementById('oltcStenestamStatus');
+      if (srSt) srSt.textContent = oltc.srStatus;
+      const ternRd = document.getElementById('oltcTernaryReadout');
+      if (ternRd) ternRd.textContent = `%CH₄=${oltc.pCh4.toFixed(1)}% | %C₂H₄=${oltc.pC2h4.toFixed(1)}% | %C₂H₂=${oltc.pC2h2.toFixed(1)}%`;
+      const actNot = document.getElementById('oltcActionNotice');
+      if (actNot) actNot.textContent = oltc.notice;
+
+      // Render Duval Triangle 2 SVG
+      const svg2 = document.getElementById('duvalTriangle2OltcSvg');
+      if (svg2) {
+        const zones2 = [
+          { name: 'X1', color: 'rgba(52, 211, 153, 0.22)', stroke: '#34d399', pts: [[100,0,0],[77,23,0],[62,23,15],[85,0,15]] },
+          { name: 'T2', color: 'rgba(250, 204, 21, 0.22)', stroke: '#facc15', pts: [[77,23,0],[50,50,0],[35,50,15],[62,23,15]] },
+          { name: 'T3', color: 'rgba(249, 115, 22, 0.25)', stroke: '#f97316', pts: [[50,50,0],[0,100,0],[0,85,15],[35,50,15]] },
+          { name: 'X3', color: 'rgba(168, 85, 247, 0.22)', stroke: '#a855f7', pts: [[62,23,15],[0,85,15],[0,23,77],[0,23,77]] },
+          { name: 'D1', color: 'rgba(14, 165, 233, 0.25)', stroke: '#0ea5e9', pts: [[85,0,15],[62,23,15],[17,23,60],[19,19,62],[40,0,60]] },
+          { name: 'N',  color: 'rgba(16, 185, 129, 0.30)', stroke: '#10b981', pts: [[40,0,60],[19,0,81],[0,23,77],[0,0,100]] }
+        ];
+        let h2 = '';
+        zones2.forEach(z => {
+          const xy = z.pts.map(p => ternToSvg(p[0], p[1], p[2]));
+          const ptStr = xy.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          const cx = xy.reduce((a, p) => a + p[0], 0) / xy.length;
+          const cy = xy.reduce((a, p) => a + p[1], 0) / xy.length;
+          h2 += `<polygon points="${ptStr}" fill="${z.color}" stroke="${z.stroke}" stroke-width="0.6" />`;
+          h2 += `<text x="${cx.toFixed(1)}" y="${(cy + 1.5).toFixed(1)}" fill="#e2e8f0" font-size="4.2" font-weight="bold" text-anchor="middle">${z.name}</text>`;
+        });
+        const top = ternToSvg(100, 0, 0), right = ternToSvg(0, 100, 0), left = ternToSvg(0, 0, 100);
+        h2 += `<polygon points="${top[0]},${top[1]} ${right[0]},${right[1]} ${left[0]},${left[1]}" fill="none" stroke="#94a3b8" stroke-width="1.2" />`;
+        h2 += `<text x="50" y="-4" fill="#38bdf8" font-size="4.5" font-weight="bold" text-anchor="middle">100% CH₄</text>`;
+        h2 += `<text x="102" y="93" fill="#fbbf24" font-size="4.5" font-weight="bold" text-anchor="end">100% C₂H₄</text>`;
+        h2 += `<text x="-2" y="93" fill="#10b981" font-size="4.5" font-weight="bold" text-anchor="start">100% C₂H₂ (Zone N)</text>`;
+        const [px, py] = ternToSvg(oltc.pCh4, oltc.pC2h4, oltc.pC2h2);
+        h2 += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="0.9" />`;
+        h2 += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2" fill="#ffffff" stroke="#0f172a" stroke-width="0.9" />`;
+        svg2.innerHTML = h2;
+      }
+
+      // 3D Acoustic Emission PD TDOA Tank Triangulation Solver
+      const fx = Number(document.getElementById('aeFaultXSlider')?.value) || 1.5;
+      const fy = Number(document.getElementById('aeFaultYSlider')?.value) || 1.6;
+      const fz = Number(document.getElementById('aeFaultZSlider')?.value) || 1.9;
+      const tOil = Number(document.getElementById('aeOilTempSlider')?.value) || 65;
+
+      const xLbl = document.getElementById('aeFaultXLabel');
+      if (xLbl) xLbl.textContent = `${fx.toFixed(2)}m`;
+      const yLbl = document.getElementById('aeFaultYLabel');
+      if (yLbl) yLbl.textContent = `${fy.toFixed(2)}m`;
+      const zLbl = document.getElementById('aeFaultZLabel');
+      if (zLbl) zLbl.textContent = `${fz.toFixed(2)}m`;
+      const tLbl = document.getElementById('aeOilTempLabel');
+      if (tLbl) tLbl.textContent = `${tOil}°C`;
+
+      const vOil = Math.max(1100, Math.min(1550, 1413.0 - 3.6 * (tOil - 20.0)));
+      const vMm = vOil / 1000.0;
+      const vBadge = document.getElementById('aeVelocityBadge');
+      if (vBadge) vBadge.textContent = `v_oil = ${vOil.toFixed(1)} m/s`;
+
+      const sensors = [
+        [0.0, 0.5, 1.0],
+        [6.0, 0.5, 1.0],
+        [3.0, 3.2, 2.0],
+        [3.0, 0.0, 3.8]
+      ];
+      const arrivals = sensors.map(s => Math.hypot(fx - s[0], fy - s[1], fz - s[2]) / vMm);
+      const t0 = Math.min(...arrivals);
+      const idx0 = arrivals.indexOf(t0);
+      const s0 = sensors[idx0];
+      const obsDd = arrivals.map(t => (t - t0) * vMm);
+
+      // Gauss-Newton verification from tank center (3.0, 1.6, 2.0)
+      let gx = 3.0, gy = 1.6, gz = 2.0;
+      for (let it = 0; it < 40; it++) {
+        const d0 = Math.max(Math.hypot(gx - s0[0], gy - s0[1], gz - s0[2]), 1e-6);
+        let dxSum = 0, dySum = 0, dzSum = 0;
+        sensors.forEach((si, i) => {
+          if (i === idx0) return;
+          const di = Math.max(Math.hypot(gx - si[0], gy - si[1], gz - si[2]), 1e-6);
+          const err = obsDd[i] - (di - d0);
+          dxSum += ((gx - si[0]) / di - (gx - s0[0]) / d0) * err;
+          dySum += ((gy - si[1]) / di - (gy - s0[1]) / d0) * err;
+          dzSum += ((gz - si[2]) / di - (gz - s0[2]) / d0) * err;
+        });
+        gx = Math.max(0.1, Math.min(5.9, gx + 0.35 * dxSum));
+        gy = Math.max(0.1, Math.min(3.1, gy + 0.35 * dySum));
+        gz = Math.max(0.1, Math.min(3.9, gz + 0.35 * dzSum));
+      }
+      const rmse = Math.hypot(gx - fx, gy - fy, gz - fz);
+
+      const structures = [
+        ['Phase A HV/LV Winding & Shield', [1.5, 1.6, 1.9]],
+        ['Phase B (Center) HV/LV Winding', [3.0, 1.6, 1.9]],
+        ['Phase C HV/LV Winding', [4.5, 1.6, 1.9]],
+        ['HV Bushing Turret & Lead', [3.0, 1.6, 3.5]],
+        ['OLTC Diverter Compartment', [5.3, 1.6, 2.2]]
+      ];
+      let nearestName = structures[0][0], minD = Infinity;
+      structures.forEach(([nm, sc]) => {
+        const d = Math.hypot(gx - sc[0], gy - sc[1], gz - sc[2]);
+        if (d < minD) { minD = d; nearestName = nm; }
+      });
+
+      const scEl = document.getElementById('aeSolvedCoords');
+      if (scEl) scEl.textContent = `(${gx.toFixed(2)}, ${gy.toFixed(2)}, ${gz.toFixed(2)}) m`;
+      const rmEl = document.getElementById('aeRmseReadout');
+      if (rmEl) rmEl.textContent = `TDOA Error: ${(rmse * 100).toFixed(1)} cm`;
+      const stEl = document.getElementById('aeSensorTimes');
+      if (stEl) stEl.textContent = arrivals.map((t, i) => `S${i+1}:${t.toFixed(2)}`).join(' | ');
+      const nsEl = document.getElementById('aeNearestStructure');
+      if (nsEl) nsEl.textContent = `${nearestName} (${minD.toFixed(2)}m)`;
+
+      // Render Isometric 3D Tank SVG
+      const tankSvg = document.getElementById('acousticTank3dSvg');
+      if (tankSvg) {
+        function iso(x, y, z) {
+          const sx = 120 + (x * 46) - (y * 24);
+          const sy = 215 + (x * 14) + (y * 16) - (z * 38);
+          return [sx, sy];
+        }
+        const corners = [
+          iso(0,0,0), iso(6,0,0), iso(6,3.2,0), iso(0,3.2,0),
+          iso(0,0,4), iso(6,0,4), iso(6,3.2,4), iso(0,3.2,4)
+        ];
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        let th = '';
+        edges.forEach(([a, b]) => {
+          th += `<line x1="${corners[a][0].toFixed(1)}" y1="${corners[a][1].toFixed(1)}" x2="${corners[b][0].toFixed(1)}" y2="${corners[b][1].toFixed(1)}" stroke="#475569" stroke-width="1.2" />`;
+        });
+        // Draw 3 Phase Windings (A, B, C)
+        [[1.5, 'Phase A', '#38bdf8'], [3.0, 'Phase B', '#a855f7'], [4.5, 'Phase C', '#34d399']].forEach(([wx, lbl, col]) => {
+          const [bx, by] = iso(wx, 1.6, 0.6);
+          const [tx, ty] = iso(wx, 1.6, 3.1);
+          th += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${col}" stroke-width="16" stroke-linecap="round" opacity="0.28" />`;
+          th += `<text x="${tx.toFixed(1)}" y="${(ty - 10).toFixed(1)}" fill="${col}" font-size="9" font-weight="bold" text-anchor="middle">${lbl}</text>`;
+        });
+        const [fpx, fpy] = iso(gx, gy, gz);
+        sensors.forEach((s, idx) => {
+          const [sx, sy] = iso(s[0], s[1], s[2]);
+          th += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${fpx.toFixed(1)}" y2="${fpy.toFixed(1)}" stroke="#22d3ee" stroke-width="1.1" stroke-dasharray="3,3" opacity="0.75" />`;
+          th += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.2" />`;
+          th += `<text x="${(sx + 8).toFixed(1)}" y="${(sy + 3).toFixed(1)}" fill="#e2e8f0" font-size="9.5" font-weight="bold">S${idx+1}</text>`;
+        });
+        th += `<circle cx="${fpx.toFixed(1)}" cy="${fpy.toFixed(1)}" r="10" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" stroke-width="1.5" />`;
+        th += `<circle cx="${fpx.toFixed(1)}" cy="${fpy.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#f43f5e" stroke-width="2" />`;
+        tankSvg.innerHTML = th;
+      }
+    }
+
+    function renderSubstationDispatchOptimizer() {
+      const r = state.lastResult;
+      if (!r) return;
+      const totalMva = Number(document.getElementById('stationTotalMvaSlider')?.value) || 630;
+      const lbl = document.getElementById('stationTotalMvaLabel');
+      if (lbl) lbl.textContent = `${totalMva} MVA`;
+
+      const tBubActive = r.bubbling ? r.bubbling.tBubbleEff : 138.0;
+      const units = [
+        { id: 'TX-1 (Active Workbench Unit)', mva: 315, hi: r.healthIndex, age: 19, tBub: tBubActive, repl: 4500000 },
+        { id: 'TX-2 (Parallel Bank Unit B)',  mva: 315, hi: 91.5,          age: 9,  tBub: 146.0,      repl: 4500000 },
+        { id: 'TX-3 (Parallel Bank Unit C)',  mva: 315, hi: 88.0,          age: 11, tBub: 144.0,      repl: 4500000 }
+      ];
+
+      const weights = units.map(u => {
+        const derate = Math.max(0.35, Math.min(1.15, (u.hi / 85.0) * ((u.tBub - 90.0) / 50.0)));
+        return u.mva * derate;
+      });
+      const wSum = weights.reduce((a, b) => a + b, 0);
+
+      let eqFaaSum = 0, optFaaSum = 0, totalVar = 0;
+      const rowsHtml = units.map((u, idx) => {
+        const kEq = (totalMva / 3.0) / u.mva;
+        const optMva = totalMva * (weights[idx] / wSum);
+        const kOpt = optMva / u.mva;
+
+        const hsEq = 34.0 + 36.0 * ((kEq * kEq * 4.87 + 1) / 5.87) + 28.6 * Math.pow(kEq, 1.6);
+        const hsOpt = 34.0 + 36.0 * ((kOpt * kOpt * 4.87 + 1) / 5.87) + 28.6 * Math.pow(kOpt, 1.6);
+        const faaEq = Math.exp((15000 / 383) - (15000 / (hsEq + 273)));
+        const faaOpt = Math.exp((15000 / 383) - (15000 / (hsOpt + 273)));
+        eqFaaSum += faaEq;
+        optFaaSum += faaOpt;
+
+        const eta = Math.max(8.0, 42.0 * (u.hi / 100.0));
+        const pFail = Math.max(0.002, Math.min(0.95, 1.0 - Math.exp(-(Math.pow((u.age + 1) / eta, 3.4) - Math.pow(u.age / eta, 3.4)))));
+        const varUsd = pFail * u.repl;
+        totalVar += varUsd;
+        const bubMargin = u.tBub - hsOpt;
+
+        return `<tr>
+          <td class="py-2 px-3 font-bold text-white">${u.id}</td>
+          <td class="py-2 px-2 text-right ${u.hi < 50 ? 'text-rose-400 font-bold' : 'text-emerald-300'}">${u.hi.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right text-slate-400">${kEq.toFixed(2)} p.u.</td>
+          <td class="py-2 px-2 text-right font-bold text-amber-300">${optMva.toFixed(0)} MVA (${kOpt.toFixed(2)} p.u.)</td>
+          <td class="py-2 px-2 text-right text-slate-200">${hsOpt.toFixed(1)}°C</td>
+          <td class="py-2 px-2 text-right ${bubMargin < 10 ? 'text-rose-400 font-bold' : 'text-cyan-300'}">+${bubMargin.toFixed(1)}°C</td>
+          <td class="py-2 px-2 text-right text-slate-300">${faaEq.toFixed(2)}× → <span class="text-emerald-300 font-bold">${faaOpt.toFixed(2)}×</span></td>
+          <td class="py-2 px-2 text-right text-rose-300">${(pFail * 100).toFixed(1)}% ($${Math.round(varUsd).toLocaleString()})</td>
+        </tr>`;
+      }).join('');
+
+      const tbody = document.getElementById('dispatchTableBody');
+      if (tbody) tbody.innerHTML = rowsHtml;
+      const redPct = Math.max(0, ((eqFaaSum - optFaaSum) / Math.max(eqFaaSum, 1e-6)) * 100);
+      const redBadge = document.getElementById('agingReductionBadge');
+      if (redBadge) redBadge.textContent = `Bank Aging Reduction: -${redPct.toFixed(1)}%`;
+      const varBadge = document.getElementById('fleetVarUsdBadge');
+      if (varBadge) varBadge.textContent = `1-Yr Weibull Fleet VaR: $${Math.round(totalVar).toLocaleString()}`;
+    }
+
+    function renderDuvalTriangleSvg(tri1) {
+      const svg = document.getElementById('duvalTriangleSvg');
+      const sp = tri1.spec;
+      const t1 = sp.t1_t2;
+      const t2 = sp.t2_t3;
+      const d1 = sp.d1_d2;
+      const dt = sp.dt_d2;
+
+      const zones = [
+        { name: 'PD', color: 'rgba(56, 189, 248, 0.25)', stroke: '#38bdf8', pts: [[98,0,2],[100,0,0],[98,2,0]] },
+        { name: 'T1', color: 'rgba(52, 211, 153, 0.22)', stroke: '#34d399', pts: [[98,0,2],[98,2,0],[100-t1,t1,0],[96-t1,t1,4],[96,0,4]] },
+        { name: 'T2', color: 'rgba(250, 204, 21, 0.22)', stroke: '#facc15', pts: [[100-t1,t1,0],[100-t2,t2,0],[96-t2,t2,4],[96-t1,t1,4]] },
+        { name: 'T3', color: 'rgba(249, 115, 22, 0.25)', stroke: '#f97316', pts: [[100-t2,t2,0],[0,100,0],[0,85,15],[85-t2,t2,15],[96-t2,t2,4]] },
+        { name: 'DT', color: 'rgba(168, 85, 247, 0.22)', stroke: '#a855f7', pts: [[96,0,4],[96-t2,t2,4],[85-t2,t2,15],[71-t2,t2,29],[71-dt,dt,29],[87-dt,dt,13],[87-d1,d1,13],[87,0,13]] },
+        { name: 'D1', color: 'rgba(14, 165, 233, 0.25)', stroke: '#0ea5e9', pts: [[87,0,13],[87-d1,d1,13],[0,d1,100-d1],[0,0,100]] },
+        { name: 'D2', color: 'rgba(244, 63, 94, 0.25)', stroke: '#f43f5e', pts: [[87-d1,d1,13],[87-dt,dt,13],[71-dt,dt,29],[71-t2,t2,29],[0,71,29],[0,d1,100-d1]] }
+      ];
+
+      let html = '';
+      zones.forEach(z => {
+        const xy = z.pts.map(p => ternToSvg(p[0], p[1], p[2]));
+        const ptStr = xy.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        const cx = xy.reduce((a, p) => a + p[0], 0) / xy.length;
+        const cy = xy.reduce((a, p) => a + p[1], 0) / xy.length;
+        html += `<polygon points="${ptStr}" fill="${z.color}" stroke="${z.stroke}" stroke-width="0.6" />`;
+        html += `<text x="${cx.toFixed(1)}" y="${(cy + 1.5).toFixed(1)}" fill="#e2e8f0" font-size="4.2" font-weight="bold" text-anchor="middle">${z.name}</text>`;
+      });
+
+      const top = ternToSvg(100, 0, 0);
+      const right = ternToSvg(0, 100, 0);
+      const left = ternToSvg(0, 0, 100);
+      html += `<polygon points="${top[0]},${top[1]} ${right[0]},${right[1]} ${left[0]},${left[1]}" fill="none" stroke="#94a3b8" stroke-width="1.2" />`;
+      html += `<text x="50" y="-4" fill="#38bdf8" font-size="4.5" font-weight="bold" text-anchor="middle">100% CH₄</text>`;
+      html += `<text x="102" y="93" fill="#fbbf24" font-size="4.5" font-weight="bold" text-anchor="end">100% C₂H₄</text>`;
+      html += `<text x="-2" y="93" fill="#f43f5e" font-size="4.5" font-weight="bold" text-anchor="start">100% C₂H₂</text>`;
+
+      if (state.mcCloud && document.getElementById('mcCloudToggle')?.checked) {
+        state.mcCloud.triCloud.forEach(pt => {
+          html += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="0.85" fill="#fde047" opacity="0.42" />`;
+        });
+      }
+      if (state.gassingHistory && state.gassingHistory.length > 1 && document.getElementById('mcTrajectoryToggle')?.checked) {
+        const tPts = state.gassingHistory.map(s => {
+          const tot = Math.max(s.CH4 + s.C2H4 + s.C2H2, 1e-9);
+          return ternToSvg((s.CH4 / tot) * 100, (s.C2H4 / tot) * 100, (s.C2H2 / tot) * 100);
+        });
+        const polyLine = tPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        html += `<polyline points="${polyLine}" fill="none" stroke="#22d3ee" stroke-width="1.1" stroke-dasharray="2,1.5" />`;
+        tPts.forEach((p, idx) => {
+          html += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.4" fill="#22d3ee" />`;
+        });
+      }
+      const [px, py] = ternToSvg(tri1.pCh4, tri1.pC2h4, tri1.pC2h2);
+      html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="0.8" />`;
+      html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2" fill="#ffffff" stroke="#0f172a" stroke-width="0.8" />`;
+
+      svg.innerHTML = html;
+    }
+
+    function renderDuvalPentagonSvg(pent1) {
+      const svg = document.getElementById('duvalPentagonSvg');
+      const zoneColors = {
+        PD: { fill: 'rgba(56, 189, 248, 0.35)', stroke: '#38bdf8' },
+        S:  { fill: 'rgba(148, 163, 184, 0.18)', stroke: '#94a3b8' },
+        T1: { fill: 'rgba(52, 211, 153, 0.22)', stroke: '#34d399' },
+        T2: { fill: 'rgba(250, 204, 21, 0.22)', stroke: '#facc15' },
+        T3: { fill: 'rgba(249, 115, 22, 0.25)', stroke: '#f97316' },
+        D2: { fill: 'rgba(244, 63, 94, 0.25)', stroke: '#f43f5e' },
+        D1: { fill: 'rgba(14, 165, 233, 0.25)', stroke: '#0ea5e9' }
+      };
+
+      let html = '';
+      ['S', 'T1', 'T2', 'T3', 'D2', 'D1', 'PD'].forEach(zName => {
+        const poly = PENTAGON_ZONES[zName];
+        const col = zoneColors[zName];
+        const ptStr = poly.map(p => `${p[0].toFixed(1)},${(-p[1]).toFixed(1)}`).join(' ');
+        const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length;
+        const cy = poly.reduce((a, p) => a - p[1], 0) / poly.length;
+        html += `<polygon points="${ptStr}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="0.5" />`;
+        html += `<text x="${cx.toFixed(1)}" y="${(cy + 1.2).toFixed(1)}" fill="#e2e8f0" font-size="3.6" font-weight="bold" text-anchor="middle">${zName}</text>`;
+      });
+
+      const summits = [
+        { label: 'H₂', x: 0, y: -43, col: '#38bdf8' },
+        { label: 'C₂H₆', x: -42, y: -13.5, col: '#a855f7' },
+        { label: 'CH₄', x: -26, y: 38, col: '#34d399' },
+        { label: 'C₂H₄', x: 26, y: 38, col: '#fbbf24' },
+        { label: 'C₂H₂', x: 42, y: -13.5, col: '#f43f5e' }
+      ];
+      summits.forEach(s => {
+        html += `<line x1="0" y1="0" x2="${(s.x * 0.88).toFixed(1)}" y2="${(s.y * 0.88).toFixed(1)}" stroke="rgba(148,163,184,0.3)" stroke-width="0.4" stroke-dasharray="1.5,1.5" />`;
+        html += `<text x="${s.x}" y="${s.y}" fill="${s.col}" font-size="3.8" font-weight="bold" text-anchor="middle">${s.label}</text>`;
+      });
+
+      if (state.mcCloud && document.getElementById('mcCloudToggle')?.checked) {
+        state.mcCloud.pentCloud.forEach(pt => {
+          html += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="0.8" fill="#fde047" opacity="0.42" />`;
+        });
+      }
+      if (state.gassingHistory && state.gassingHistory.length > 1 && document.getElementById('mcTrajectoryToggle')?.checked) {
+        const pPts = state.gassingHistory.map(s => {
+          const pr = classifyDuvalPentagon1(s.H2, s.C2H6, s.CH4, s.C2H4, s.C2H2);
+          return [pr.cx, -pr.cy];
+        });
+        const polyLine = pPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        html += `<polyline points="${polyLine}" fill="none" stroke="#22d3ee" stroke-width="1.0" stroke-dasharray="2,1.5" />`;
+        pPts.forEach(p => {
+          html += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.3" fill="#22d3ee" />`;
+        });
+      }
+      const sx = pent1.cx;
+      const sy = -pent1.cy;
+      html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.8" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="0.7" />`;
+      html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.9" fill="#ffffff" stroke="#0f172a" stroke-width="0.7" />`;
+
+      svg.innerHTML = html;
+    }
+
+    // =========================================================================
+    // GASSING RATE REGRESSION LAB (IEEE C57.104 TABLE 3 & TABLE 4)
+    // =========================================================================
+    function resetDefaultGassingHistory(notify = false) {
+      state.gassingHistory = [
+        { day: 0,   H2: 45,  CH4: 60,  C2H6: 40,  C2H4: 85,  C2H2: 0.2, CO: 310, CO2: 2400 },
+        { day: 90,  H2: 78,  CH4: 105, C2H6: 65,  C2H4: 240, C2H2: 0.8, CO: 345, CO2: 2680 },
+        { day: 180, H2: 125, CH4: 158, C2H6: 88,  C2H4: 520, C2H2: 2.1, CO: 380, CO2: 2990 },
+        { day: 270, H2: 180, CH4: 220, C2H6: 110, C2H4: 950, C2H2: 5.0, CO: 420, CO2: 3360 }
+      ];
+      renderGassingRateLab();
+      if (notify) showToast('Reset 4-Sample Historical DGA Trend.');
+    }
+
+    function appendCurrentSampleToHistory() {
+      const r = state.lastResult;
+      if (!r) return;
+      const lastDay = state.gassingHistory.length > 0 ? state.gassingHistory[state.gassingHistory.length - 1].day : 0;
+      state.gassingHistory.push({
+        day: lastDay + 90,
+        ...r.gases
+      });
+      renderGassingRateLab();
+      showToast(`Appended Day ${lastDay + 90} DGA sample to Gassing Rate Lab.`);
+    }
+
+    function renderGassingRateLab() {
+      const hist = state.gassingHistory;
+      if (hist.length < 2) return;
+      const o2n2Key = (document.getElementById('o2n2Select').value === 'gt_0.2') ? 'gt_0_2' : 'le_0_2';
+      const t3Lim = TABLE3_DELTA[o2n2Key];
+      const t4Lim = TABLE4_RATE[o2n2Key];
+
+      const n = hist.length;
+      const years = hist.map(s => s.day / 365.0);
+      const meanY = years.reduce((a, b) => a + b, 0) / n;
+      const denomY = years.reduce((a, y) => a + (y - meanY) ** 2, 0);
+
+      const keys = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
+      const rowsHtml = keys.map(g => {
+        const vals = hist.map(s => s[g]);
+        const latest = vals[n - 1];
+        const delta = vals[n - 1] - vals[n - 2];
+        const meanV = vals.reduce((a, b) => a + b, 0) / n;
+        const slope = denomY > 1e-12
+          ? years.reduce((acc, y, idx) => acc + (y - meanY) * (vals[idx] - meanV), 0) / denomY
+          : 0;
+        const dEx = delta > t3Lim[g];
+        const rEx = slope > t4Lim[g];
+        const badge = (dEx || rEx)
+          ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">ACTIVE GASSING</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">STABLE</span>`;
+        return `<tr>
+          <td class="py-2 px-3 font-bold text-white">${g}</td>
+          <td class="py-2 px-2 text-right text-slate-200">${latest.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right ${dEx ? 'text-rose-400 font-bold' : 'text-slate-300'}">${delta >= 0 ? '+' : ''}${delta.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right text-slate-500">${t3Lim[g]}</td>
+          <td class="py-2 px-2 text-right ${rEx ? 'text-amber-300 font-bold' : 'text-slate-300'}">${slope >= 0 ? '+' : ''}${slope.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right text-slate-500">${t4Lim[g]}</td>
+          <td class="py-2 px-2 text-center font-sans text-[10px]">${badge}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('gassingRateTableBody').innerHTML = rowsHtml;
+
+      const ctx = document.getElementById('gassingTrendChartCanvas').getContext('2d');
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: hist.map(s => `Day ${s.day}`),
+          datasets: [
+            { label: 'C₂H₄ (ppm)', data: hist.map(s => s.C2H4), borderColor: '#fbbf24', tension: 0.25 },
+            { label: 'CH₄ (ppm)', data: hist.map(s => s.CH4), borderColor: '#34d399', tension: 0.25 },
+            { label: 'H₂ (ppm)', data: hist.map(s => s.H2), borderColor: '#38bdf8', tension: 0.25 },
+            { label: 'C₂H₂ (×10 ppm)', data: hist.map(s => s.C2H2 * 10), borderColor: '#f43f5e', borderDash: [4, 4], tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // FULL EVALUATION & UI SYNCHRONIZATION
+    // =========================================================================
+    function initApp() {
+      const sel = document.getElementById('presetSelect');
+      sel.innerHTML = Object.values(PRESETS).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      sel.value = state.presetId;
+
+      state.fleetList = Object.values(PRESETS).map(p => ({
+        assetId: p.assetId,
+        name: p.name,
+        ageBand: p.ageBand,
+        o2n2: p.o2n2,
+        fluid: p.fluid || 'mineral_oil',
+        gases: { ...p.gases },
+        furan2Fal: p.furan2Fal
+      }));
+
+      resetDefaultGassingHistory(false);
+      loadPresetIntoInputs(state.presetId);
+      recalculateAndRender();
+      renderFleetTable();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['dga', 'oltc', 'trends', 'thermal', 'fleet', 'report'].forEach(id => {
+        const view = document.getElementById(`view-${id}`);
+        const btn = document.getElementById(`tabBtn-${id}`);
+        if (id === tabId) {
+          view.classList.remove('hidden');
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-500 text-slate-950 shadow';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        }
+      });
+      if (tabId === 'dga' || tabId === 'thermal' || tabId === 'fleet') recalculateAndRender();
+      if (tabId === 'oltc') updateOltcAndAcousticLab();
+      if (tabId === 'trends') renderGassingRateLab();
+    }
+
+    function loadPresetIntoInputs(presetId) {
+      const p = PRESETS[presetId] || PRESETS.case1_t3_hotspot;
+      document.getElementById('presetDescription').textContent = p.description;
+      document.getElementById('fluidSelect').value = p.fluid || 'mineral_oil';
+      document.getElementById('ageBandSelect').value = p.ageBand;
+      document.getElementById('o2n2Select').value = p.o2n2 === 'le_0.2' ? 'le_0.2' : 'gt_0.2';
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        document.getElementById(`input-${g}`).value = p.gases[g];
+      });
+      document.getElementById('input-2FAL').value = p.furan2Fal;
+    }
+
+    function handlePresetChange() {
+      state.presetId = document.getElementById('presetSelect').value;
+      loadPresetIntoInputs(state.presetId);
+      recalculateAndRender();
+    }
+
+    function handleGasInput() {
+      recalculateAndRender();
+    }
+
+    function evaluateCurrentInputs(gases, ageBand, o2n2Raw, furan2Fal, fluidId = 'mineral_oil') {
+      const o2n2Key = o2n2Raw === 'gt_0.2' ? 'gt_0_2' : 'le_0_2';
+      const l1 = TABLE1_LIMITS[o2n2Key][ageBand] || TABLE1_LIMITS.le_0_2.unknown;
+      const l2 = TABLE2_LIMITS[o2n2Key][ageBand] || TABLE2_LIMITS.le_0_2.unknown;
+
+      let maxStatus = 1;
+      const multiples = {};
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        const val = gases[g];
+        if (val > l2[g]) maxStatus = Math.max(maxStatus, 3);
+        else if (val > l1[g]) maxStatus = Math.max(maxStatus, 2);
+        multiples[g] = Number((val / Math.max(l1[g], 0.1)).toFixed(2));
+      });
+
+      const tdcg = gases.H2 + gases.CH4 + gases.C2H6 + gases.C2H4 + gases.C2H2 + gases.CO;
+      const tri1 = classifyDuvalTriangleFluid(gases.CH4, gases.C2H4, gases.C2H2, fluidId);
+      const tri4 = classifyDuvalTriangle4(gases.H2, gases.CH4, gases.C2H6);
+      const tri5 = classifyDuvalTriangle5(gases.CH4, gases.C2H4, gases.C2H6);
+      const pent1 = classifyDuvalPentagon1(gases.H2, gases.C2H6, gases.CH4, gases.C2H4, gases.C2H2);
+      const ratios = classifyIec60599AndRogers(gases.H2, gases.CH4, gases.C2H6, gases.C2H4, gases.C2H2);
+      const cellulose = calculateChendongDp(furan2Fal, gases.CO, gases.CO2);
+
+      let dgaPen = 0;
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        const m = multiples[g];
+        if (m > 1.0) {
+          const w = g === 'C2H2' ? 3.5 : (g === 'C2H4' || g === 'H2' ? 2.0 : 1.2);
+          dgaPen += Math.min(25, (m - 1.0) * 6.0 * w);
+        }
+      });
+      dgaPen = Math.min(55, dgaPen);
+      const dpPen = Math.max(0, ((800 - cellulose.dpChendong) / 600) * 25);
+      const healthIndex = Math.max(5, Math.min(100, 100 - dgaPen - dpPen));
+
+      return {
+        gases, ageBand, o2n2Raw, fluidId, l1, l2, maxStatus, multiples, tdcg,
+        tri1, tri4, tri5, pent1, ratios, cellulose, healthIndex
+      };
+    }
+
+    function recalculateAndRender() {
+      const gases = {};
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        gases[g] = Math.max(0, Number(document.getElementById(`input-${g}`).value) || 0);
+      });
+      const furan2Fal = Math.max(0.01, Number(document.getElementById('input-2FAL').value) || 0.15);
+      const ageBand = document.getElementById('ageBandSelect').value;
+      const o2n2Raw = document.getElementById('o2n2Select').value;
+      const fluidId = document.getElementById('fluidSelect').value;
+
+      const res = evaluateCurrentInputs(gases, ageBand, o2n2Raw, furan2Fal, fluidId);
+
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        document.getElementById(`norm-${g}`).textContent = `L1: ${res.l1[g]}`;
+      });
+      document.getElementById('tdcgReadout').textContent = `TDCG: ${res.tdcg.toFixed(1)} ppm`;
+      document.getElementById('fluidModePill').textContent = res.tri1.spec.name;
+      document.getElementById('triCardSubtitle').textContent = res.tri1.spec.name;
+
+      const banner = document.getElementById('statusBanner');
+      const icon = document.getElementById('statusIcon');
+      const badge = document.getElementById('statusBadge');
+      const hiPill = document.getElementById('healthIndexPill');
+      const reasonEl = document.getElementById('statusPrimaryReason');
+
+      hiPill.textContent = `Health Index: ${res.healthIndex.toFixed(1)} / 100`;
+      if (res.maxStatus === 1) {
+        banner.className = 'rounded-2xl p-4 border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-emerald-950/40 border-emerald-500/40';
+        icon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        icon.textContent = '✓';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono-num font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        badge.textContent = 'IEEE STATUS 1 — NORMAL';
+        reasonEl.textContent = `All 7 dissolved gases are within IEEE C57.104-2019 Table 1 (90th percentile) limits. Cellulose DP = ${res.cellulose.dpChendong.toFixed(0)} (${res.cellulose.remainingLifePct.toFixed(1)}% remaining paper life). Continue routine DGA sampling.`;
+      } else if (res.maxStatus === 2) {
+        banner.className = 'rounded-2xl p-4 border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-amber-950/40 border-amber-500/40';
+        icon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        icon.textContent = '!';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono-num font-bold uppercase tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        badge.textContent = 'IEEE STATUS 2 — CAUTION';
+        reasonEl.textContent = `Intermediate gas concentrations between Table 1 and Table 2. Primary signature: Duval Triangle = ${res.tri1.zone}, Pentagon = ${res.pent1.subtype}. Increase sampling frequency.`;
+      } else {
+        banner.className = 'rounded-2xl p-4 border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-rose-950/40 border-rose-500/50';
+        icon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        icon.textContent = '✕';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono-num font-bold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        badge.textContent = `IEEE STATUS 3 ALARM — ${res.tri1.zone} / ${res.pent1.zone}`;
+        reasonEl.textContent = `Gas concentrations exceed IEEE C57.104-2019 Table 2 (95th percentile). Duval Triangle diagnoses ${res.tri1.zone} (${res.tri1.description}) and Duval Pentagon 1/2 indicates ${res.pent1.subtype}.`;
+      }
+
+      const mcSigma = Number(document.getElementById('mcSigmaSlider')?.value) || 8.0;
+      const mcSigLbl = document.getElementById('mcSigmaLabel');
+      if (mcSigLbl) mcSigLbl.textContent = `±${mcSigma.toFixed(1)}%`;
+      const mc = runMonteCarloUncertaintyJs(gases, fluidId, mcSigma, 500);
+      state.mcCloud = mc;
+      res.mc = mc;
+
+      const mcConf = document.getElementById('mcConfidenceBadge');
+      if (mcConf) mcConf.textContent = `Boundary Stability: ${mc.confidence.toFixed(1)}%`;
+
+      const triBars = document.getElementById('mcTriProbBars');
+      if (triBars) {
+        triBars.innerHTML = Object.entries(mc.triCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([z, cnt]) => {
+            const pct = ((cnt / mc.nSamples) * 100).toFixed(1);
+            return `<div class="flex justify-between"><span>Zone ${z}</span><span class="text-amber-300 font-bold">${pct}%</span></div>`;
+          }).join('');
+      }
+      const pentBars = document.getElementById('mcPentProbBars');
+      if (pentBars) {
+        pentBars.innerHTML = Object.entries(mc.pentCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([z, cnt]) => {
+            const pct = ((cnt / mc.nSamples) * 100).toFixed(1);
+            return `<div class="flex justify-between"><span>${z}</span><span class="text-cyan-300 font-bold">${pct}%</span></div>`;
+          }).join('');
+      }
+
+      document.getElementById('tri1ZoneBadge').textContent = `Zone: ${res.tri1.zone}`;
+      document.getElementById('tri1PctCh4').textContent = `${res.tri1.pCh4.toFixed(1)}%`;
+      document.getElementById('tri1PctC2h4').textContent = `${res.tri1.pC2h4.toFixed(1)}%`;
+      document.getElementById('tri1PctC2h2').textContent = `${res.tri1.pC2h2.toFixed(1)}%`;
+      document.getElementById('tri1Description').textContent = res.tri1.description;
+      renderDuvalTriangleSvg(res.tri1);
+
+      document.getElementById('pent1ZoneBadge').textContent = `Zone: ${res.pent1.zone}`;
+      document.getElementById('pent1CentroidReadout').textContent = `(${res.pent1.cx.toFixed(2)}, ${res.pent1.cy.toFixed(2)})`;
+      document.getElementById('pent2SubtypeReadout').textContent = res.pent1.subtype;
+      document.getElementById('pent1Description').textContent = res.pent1.description;
+      renderDuvalPentagonSvg(res.pent1);
+
+      const secondaryTri = ['PD', 'T1', 'T2'].includes(res.tri1.zone)
+        ? `Duval Triangle 4: ${res.tri4.zone}`
+        : `Duval Triangle 5: ${res.tri5.zone}`;
+      document.getElementById('multiMethodTableBody').innerHTML = [
+        [`${res.tri1.spec.name}`, `<span class="font-mono-num font-bold text-amber-300">${res.tri1.zone}</span>`, res.tri1.description],
+        ['Duval Pentagon 1 & 2 (5-Gas + Arc-in-Paper)', `<span class="font-mono-num font-bold text-cyan-300">${res.pent1.subtype}</span>`, `Centroid (${res.pent1.cx.toFixed(2)}, ${res.pent1.cy.toFixed(2)})`],
+        ['Duval Secondary Triangle (4 / 5)', `<span class="font-mono-num font-semibold text-purple-300">${secondaryTri}</span>`, 'Sub-classifies low/high thermal faults & paper carbonization'],
+        ['IEC 60599 3-Ratio Method', `<span class="font-mono-num font-semibold text-slate-200">${res.ratios.iecCode}</span>`, `${res.ratios.iecLabel} (R1=${res.ratios.r1.toFixed(2)}, R2=${res.ratios.r2.toFixed(2)}, R3=${res.ratios.r3.toFixed(2)})`],
+        ['IEEE C57.104 Rogers Ratios', `<span class="font-mono-num text-slate-300">R1/R2/R5</span>`, res.ratios.rogersLabel],
+        ['Cellulose CO₂/CO & Chendong 2-FAL', `<span class="font-mono-num font-bold text-emerald-300">DP = ${res.cellulose.dpChendong.toFixed(0)}</span>`, `${res.cellulose.condition} (CO₂/CO = ${res.cellulose.co2CoRatio.toFixed(1)})`]
+      ].map(r => `<tr>
+        <td class="py-2 pr-3 font-medium text-slate-200">${r[0]}</td>
+        <td class="py-2 px-2">${r[1]}</td>
+        <td class="py-2 pl-2 text-slate-400">${r[2]}</td>
+      </tr>`).join('');
+
+      updateGasMultiplesChart(res);
+      updateThermalAndFuranLab(res);
+      state.lastResult = res;
+      updateOltcAndAcousticLab();
+      renderSubstationDispatchOptimizer();
+      renderEngineeringReport();
+    }
+
+    function updateGasMultiplesChart(res) {
+      const ctx = document.getElementById('gasMultiplesChartCanvas').getContext('2d');
+      const labels = ['H₂', 'CH₄', 'C₂H₆', 'C₂H₄', 'C₂H₂', 'CO', 'CO₂'];
+      const keys = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
+      const dataVals = keys.map(k => res.multiples[k]);
+      const colors = keys.map(k => {
+        if (res.gases[k] > res.l2[k]) return 'rgba(244, 63, 94, 0.8)';
+        if (res.gases[k] > res.l1[k]) return 'rgba(251, 191, 36, 0.8)';
+        return 'rgba(52, 211, 153, 0.8)';
+      });
+
+      if (gasChart) gasChart.destroy();
+      gasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Multiple of IEEE Table 1 Limit (×)',
+            data: dataVals,
+            backgroundColor: colors,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.35)' } }
+          }
+        }
+      });
+    }
+
+    function updateThermalAndFuranLab(res) {
+      const insClass = Number(document.getElementById('insulationClassSelect').value) || 65;
+      const normalLife = Number(document.getElementById('normalLifeSelect').value) || 180000;
+      const peakPu = Number(document.getElementById('peakLoadPuSlider').value) || 1.25;
+      const shiftC = Number(document.getElementById('hotspotShiftSlider').value) || 0;
+      document.getElementById('peakLoadPuLabel').textContent = `${peakPu.toFixed(2)} p.u.`;
+      document.getElementById('hotspotShiftLabel').textContent = `${shiftC >= 0 ? '+' : ''}${shiftC}°C`;
+
+      // Solve IEEE C57.91 Clause 7 Dynamic Top-Oil & Hot-Spot differential equations over 24h
+      const R = 4.87, dToR = 36.0, dHr = 28.6, tauTo = 3.5;
+      const loads = BASE_PU_LOAD_SHAPE.map(b => b * peakPu);
+      let dto = dToR * (((loads[0] * loads[0] * R + 1.0) / (R + 1.0)) ** 1.0);
+      let topOil = [], temps = [];
+      for (let pass = 0; pass < 2; pass++) {
+        topOil = [];
+        temps = [];
+        for (let i = 0; i < 24; i++) {
+          const k = loads[i];
+          const dtoU = dToR * (((k * k * R + 1.0) / (R + 1.0)) ** 1.0);
+          dto = dto + (dtoU - dto) * (1.0 - Math.exp(-1.0 / tauTo));
+          const dh = dHr * Math.pow(k, 1.6);
+          const ta = 30.0 + shiftC;
+          topOil.push(Number((ta + dto).toFixed(2)));
+          temps.push(Number((ta + dto + dh).toFixed(2)));
+        }
+      }
+
+      const refK = insClass === 65 ? 383.0 : 368.0;
+      const faas = temps.map(t => Math.exp((15000.0 / refK) - (15000.0 / (t + 273.0))));
+      const peakTemp = Math.max(...temps);
+      const peakFaa = Math.max(...faas);
+      const feqa = faas.reduce((a, b) => a + b, 0) / faas.length;
+      const equivHours = feqa * 24.0;
+      const lolPct = (equivHours * 100.0) / normalLife;
+
+      document.getElementById('thermalPeakTemp').textContent = `${peakTemp.toFixed(1)}°C`;
+      document.getElementById('thermalPeakFaa').textContent = `${peakFaa.toFixed(2)}×`;
+      document.getElementById('thermalFeqa').textContent = `${feqa.toFixed(2)}×`;
+      document.getElementById('thermalEquivHours').textContent = `${equivHours.toFixed(1)} h (${lolPct.toFixed(4)}%)`;
+
+      res.thermal = { insClass, normalLife, peakPu, peakTemp, peakFaa, feqa, equivHours, lolPct };
+
+      // v3.0 Oommen & Przybylek Water-Vapor Bubble Inception Temperature (BIT) & IEC 60567 Ostwald Partitioning
+      const wPaper = Number(document.getElementById('paperMoistureSlider')?.value) || 2.2;
+      const hsPct = Number(document.getElementById('headspaceRatioSlider')?.value) || 8.0;
+      const tOilSample = Number(document.getElementById('oilSampleTempSlider')?.value) || 75.0;
+      const pmLbl = document.getElementById('paperMoistureLabel');
+      if (pmLbl) pmLbl.textContent = `${wPaper.toFixed(1)}%`;
+      const hsLbl = document.getElementById('headspaceRatioLabel');
+      if (hsLbl) hsLbl.textContent = `${hsPct.toFixed(1)}%`;
+      const otLbl = document.getElementById('oilSampleTempLabel');
+      if (otLbl) otLbl.textContent = `${tOilSample.toFixed(0)}°C`;
+
+      const tBubFresh = (6996.7 / (22.454 + 1.4495 * Math.log(Math.max(0.3, wPaper)) - Math.log(760.0))) - 273.15;
+      const dpShift = Math.max(0, ((600.0 - res.cellulose.dpChendong) / 600.0) * 14.0);
+      const tBubbleEff = tBubFresh - dpShift;
+      const bubMargin = tBubbleEff - peakTemp;
+      res.bubbling = { wPaper, hsPct, tOilSample, tBubbleEff, dpShift, bubMargin };
+
+      const bitRd = document.getElementById('bubbleInceptionTempReadout');
+      if (bitRd) bitRd.textContent = `${tBubbleEff.toFixed(1)}°C`;
+      const dpPenRd = document.getElementById('bubbleDpPenaltyReadout');
+      if (dpPenRd) dpPenRd.textContent = `Przybylek DP Shift: -${dpShift.toFixed(1)}°C`;
+      const bmRd = document.getElementById('bubbleSafetyMarginReadout');
+      if (bmRd) {
+        bmRd.textContent = `${bubMargin >= 0 ? '+' : ''}${bubMargin.toFixed(1)}°C`;
+        bmRd.className = bubMargin <= 0 ? 'text-xl font-bold text-rose-400 mt-0.5 block' : (bubMargin < 10 ? 'text-xl font-bold text-amber-300 mt-0.5 block' : 'text-xl font-bold text-emerald-300 mt-0.5 block');
+      }
+      const bsRd = document.getElementById('bubbleSafetyStatusReadout');
+      if (bsRd) {
+        bsRd.textContent = bubMargin <= 0 ? 'CRITICAL: Bubble Evolution Imminent!' : (bubMargin < 10 ? 'WARNING: Margin < 10°C' : 'SAFE Margin Below T_bubble');
+      }
+
+      const ostBody = document.getElementById('ostwaldTableBody');
+      if (ostBody) {
+        const tFrac = (tOilSample - 20.0) / 30.0;
+        const hRatio = hsPct / 100.0;
+        ostBody.innerHTML = ['H2', 'CO', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO2'].map(g => {
+          const c = OSTWALD_COEFFS[g];
+          const kt = Math.max(0.02, c.k20 + (c.k50 - c.k20) * tFrac);
+          const mult = 1.0 + (hRatio / kt);
+          const totPpm = res.gases[g] * mult;
+          const lossPct = (1.0 - 1.0 / mult) * 100.0;
+          return `<tr>
+            <td class="py-1.5 px-3 font-bold text-white">${g}</td>
+            <td class="py-1.5 px-2 text-right text-slate-400">${c.k20.toFixed(3)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-400">${c.k50.toFixed(3)}</td>
+            <td class="py-1.5 px-2 text-right text-cyan-300">${kt.toFixed(3)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${res.gases[g].toFixed(1)}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-amber-300">${totPpm.toFixed(1)}</td>
+            <td class="py-1.5 px-2 text-right text-rose-300">${lossPct.toFixed(1)}%</td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('dpChendongReadout').textContent = res.cellulose.dpChendong.toFixed(1);
+      document.getElementById('dpDePabloReadout').textContent = `De Pablo Model: ${res.cellulose.dpDePablo.toFixed(1)}`;
+      document.getElementById('dpLifePctReadout').textContent = `${res.cellulose.remainingLifePct.toFixed(1)}%`;
+      document.getElementById('co2CoRatioReadout').textContent = `CO₂/CO Ratio: ${res.cellulose.co2CoRatio.toFixed(2)}`;
+      document.getElementById('celluloseConditionBox').textContent = res.cellulose.condition;
+
+      const tCtx = document.getElementById('thermalChartCanvas').getContext('2d');
+      if (thermalChart) thermalChart.destroy();
+      thermalChart = new Chart(tCtx, {
+        type: 'line',
+        data: {
+          labels: temps.map((_, i) => `${i}:00`),
+          datasets: [
+            {
+              label: 'Winding Hot-Spot Θ_H (°C)',
+              data: temps,
+              borderColor: '#fbbf24',
+              backgroundColor: 'rgba(251, 191, 36, 0.12)',
+              yAxisID: 'y',
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Top-Oil Temp Θ_TO (°C)',
+              data: topOil,
+              borderColor: '#38bdf8',
+              yAxisID: 'y',
+              borderDash: [3, 3],
+              tension: 0.3
+            },
+            {
+              label: 'Aging Acceleration F_AA (×)',
+              data: faas.map(v => Number(v.toFixed(3))),
+              borderColor: '#f43f5e',
+              yAxisID: 'y1',
+              borderDash: [4, 4],
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+            y: { position: 'left', ticks: { color: '#fbbf24', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+            y1: { position: 'right', ticks: { color: '#f43f5e', font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const fCtx = document.getElementById('furanDpCurveCanvas').getContext('2d');
+      const falAxis = [0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.5, 4.0, 6.0];
+      const dpCurve = falAxis.map(f => Number(((1.51 - Math.log10(f)) / 0.0035).toFixed(1)));
+      if (furanChart) furanChart.destroy();
+      furanChart = new Chart(fCtx, {
+        type: 'line',
+        data: {
+          labels: falAxis.map(f => `${f} ppm`),
+          datasets: [{
+            label: 'Chendong DP vs 2-FAL Curve',
+            data: dpCurve,
+            borderColor: '#22d3ee',
+            backgroundColor: 'rgba(34, 211, 238, 0.12)',
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } }
+          }
+        }
+      });
+    }
+
+    function renderFleetTable() {
+      const tbody = document.getElementById('fleetTableBody');
+      tbody.innerHTML = state.fleetList.map((item, idx) => {
+        const ev = evaluateCurrentInputs(item.gases, item.ageBand, item.o2n2, item.furan2Fal, item.fluid || 'mineral_oil');
+        const stCol = ev.maxStatus === 3 ? 'text-rose-400 font-bold' : (ev.maxStatus === 2 ? 'text-amber-300 font-semibold' : 'text-emerald-300');
+        return `<tr>
+          <td class="py-2 px-3 font-bold text-white">${item.assetId}</td>
+          <td class="py-2 px-2 text-right text-slate-300">${ev.tdcg.toFixed(0)}</td>
+          <td class="py-2 px-2 text-center ${stCol}">S${ev.maxStatus}</td>
+          <td class="py-2 px-2 text-center text-amber-300">${ev.tri1.zone}</td>
+          <td class="py-2 px-2 text-center text-cyan-300">${ev.pent1.subtype.split(' ')[0]}</td>
+          <td class="py-2 px-2 text-right text-slate-300">${ev.cellulose.dpChendong.toFixed(0)}</td>
+          <td class="py-2 px-2 text-right font-bold text-white">${ev.healthIndex.toFixed(1)}</td>
+          <td class="py-2 px-2 text-center">
+            <button onclick="loadFleetRow(${idx})" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-[11px] font-sans font-semibold transition">Inspect</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function loadFleetRow(idx) {
+      const item = state.fleetList[idx];
+      if (!item) return;
+      document.getElementById('fluidSelect').value = item.fluid || 'mineral_oil';
+      document.getElementById('ageBandSelect').value = item.ageBand;
+      document.getElementById('o2n2Select').value = item.o2n2;
+      ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].forEach(g => {
+        document.getElementById(`input-${g}`).value = item.gases[g];
+      });
+      document.getElementById('input-2FAL').value = item.furan2Fal;
+      switchTab('dga');
+      recalculateAndRender();
+      showToast(`Loaded ${item.assetId} into DGA Workbench.`);
+    }
+
+    function saveCurrentToFleet() {
+      const r = state.lastResult;
+      if (!r) return;
+      state.fleetList.push({
+        assetId: `TX-CUSTOM-${state.fleetList.length + 1}`,
+        name: 'Custom User DGA Sample',
+        ageBand: r.ageBand,
+        o2n2: r.o2n2Raw,
+        fluid: r.fluidId,
+        gases: { ...r.gases },
+        furan2Fal: r.cellulose.fal
+      });
+      renderFleetTable();
+      showToast('Saved active DGA profile to Substation Fleet Matrix.');
+    }
+
+    function loadSampleArcingCsv() {
+      document.getElementById('dgaCsvInput').value = [
+        'H2, CH4, C2H6, C2H4, C2H2, CO, CO2, 2FAL',
+        '540, 140, 35, 210, 115.0, 680, 2900, 0.65'
+      ].join('\n');
+      parseAndApplyDgaCsv();
+    }
+
+    function parseAndApplyDgaCsv() {
+      const raw = document.getElementById('dgaCsvInput').value.trim();
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#'));
+      const dataLine = lines[lines.length - 1];
+      const nums = dataLine.split(/[,;\t]+/).map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+      const fb = document.getElementById('dgaCsvFeedback');
+      if (nums.length < 7) {
+        fb.textContent = 'Please provide at least 7 numbers: H2, CH4, C2H6, C2H4, C2H2, CO, CO2 [, 2FAL]';
+        fb.className = 'text-xs text-rose-400 block';
+        return;
+      }
+      const keys = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
+      keys.forEach((k, idx) => { document.getElementById(`input-${k}`).value = nums[idx]; });
+      if (nums.length >= 8) document.getElementById('input-2FAL').value = nums[7];
+      recalculateAndRender();
+      fb.textContent = `Parsed DGA sample: Triangle = ${state.lastResult.tri1.zone}, Pentagon = ${state.lastResult.pent1.subtype}.`;
+      fb.className = 'text-xs text-emerald-400 block';
+    }
+
+    function renderEngineeringReport() {
+      const r = state.lastResult;
+      if (!r) return;
+      const lines = [
+        `================================================================================`,
+        `GRIDPULSE DGA v3.0 — ENTERPRISE MULTI-PHYSICS & PROBABILISTIC WORK ORDER`,
+        `================================================================================`,
+        `IEEE Std C57.104-2019 Status : STATUS ${r.maxStatus} (${r.maxStatus === 1 ? 'Normal' : (r.maxStatus === 2 ? 'Caution' : 'Alarm — Active Fault')})`,
+        `Composite Asset Health Index : ${r.healthIndex.toFixed(1)} / 100`,
+        `Dielectric Fluid Regime      : ${r.tri1.spec.name}`,
+        `Total Combustible Gas (TDCG) : ${r.tdcg.toFixed(1)} ppm`,
+        `Service Age / O2-N2 Regime   : ${r.ageBand} yr | ${r.o2n2Raw}`,
+        `--------------------------------------------------------------------------------`,
+        `1. DISSOLVED GAS CONCENTRATIONS VS. IEEE C57.104-2019 TABLE 1 & TABLE 2 (ppm)`,
+        `--------------------------------------------------------------------------------`,
+        ...['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'].map(g =>
+          `• ${g.padEnd(5)} : ${String(r.gases[g]).padStart(7)} ppm | Table 1: ${String(r.l1[g]).padStart(5)} | Table 2: ${String(r.l2[g]).padStart(5)} | Multiple: ${r.multiples[g].toFixed(2)}×`
+        ),
+        `--------------------------------------------------------------------------------`,
+        `2. MULTI-METHOD GRAPHICAL & RATIO FAULT CLASSIFICATION`,
+        `--------------------------------------------------------------------------------`,
+        `• Duval Triangle (${r.tri1.spec.name}) : Zone ${r.tri1.zone} (%CH4=${r.tri1.pCh4.toFixed(1)}%, %C2H4=${r.tri1.pC2h4.toFixed(1)}%, %C2H2=${r.tri1.pC2h2.toFixed(1)}%)`,
+        `  -> ${r.tri1.description}`,
+        `• Duval Pentagon 1 & 2       : Zone ${r.pent1.zone} / Subtype ${r.pent1.subtype} [Centroid (${r.pent1.cx.toFixed(2)}, ${r.pent1.cy.toFixed(2)})]`,
+        `• Duval Triangles 4 & 5      : Tri 4 = ${r.tri4.zone} | Tri 5 = ${r.tri5.zone}`,
+        `• IEC 60599 3-Ratio Code     : ${r.ratios.iecCode} — ${r.ratios.iecLabel}`,
+        `• Rogers Ratio Method        : ${r.ratios.rogersLabel}`,
+        `--------------------------------------------------------------------------------`,
+        `3. SOLID CELLULOSE INSULATION (CHENDONG 2-FAL) & IEEE C57.91 THERMAL AGING`,
+        `--------------------------------------------------------------------------------`,
+        `• 2-FAL Furan Concentration  : ${r.cellulose.fal.toFixed(3)} ppm -> Chendong DP = ${r.cellulose.dpChendong.toFixed(1)} (${r.cellulose.remainingLifePct.toFixed(1)}% Paper Life)`,
+        `• CO2 / CO Ratio             : ${r.cellulose.co2CoRatio.toFixed(2)} (${r.cellulose.condition})`,
+        `• IEEE C57.91 24h Peak Θ_H   : ${r.thermal.peakTemp.toFixed(1)}°C (Peak F_AA = ${r.thermal.peakFaa.toFixed(2)}×, 24h F_EQA = ${r.thermal.feqa.toFixed(2)}×, Equiv = ${r.thermal.equivHours.toFixed(1)} h)`,
+        `================================================================================`
+      ];
+      document.getElementById('engineeringReportPre').textContent = lines.join('\n');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBanner');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function copyEngineeringReport() {
+      const text = document.getElementById('engineeringReportPre').textContent;
+      try { navigator.clipboard.writeText(text); } catch (e) {}
+      showToast('Copied Substation Engineering Work Order!');
+    }
+
+    function exportDiagnosticJson() {
+      if (!state.lastResult) return;
+      const blob = new Blob([JSON.stringify({ diagnostic: state.lastResult, gassingHistory: state.gassingHistory }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gridpulse_dga_diagnostic_${state.presetId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON diagnostic package.');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
