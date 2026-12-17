@@ -1,5 +1,9 @@
 # VoltPulse DGA
 
+[**Open the live demo ↗**](https://mohammedkashimji1.github.io/projects/volt-pulse-dga/) · [All project demos](https://mohammedkashimji1.github.io/projects/)
+
+Switch between sample transformers and compare the diagnostic charts. Use sample data for educational simulations only.
+
 Created by [Mohammed Kashimji](https://github.com/mohammedkashimji1)
 
 VoltPulse DGA turns transformer oil measurements into a report for each transformer in a fleet. Use the Python command line to process a CSV, or open the browser workbench to explore how gas concentrations, measurement uncertainty and load affect the model.
